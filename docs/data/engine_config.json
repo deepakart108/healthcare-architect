@@ -1,0 +1,682 @@
+{
+  "schema_version": "0.1.0",
+  "author": "Claude Duet (Engineering Lead)",
+  "purpose": "Engineering layer on top of Gemini's sim_data_v0.1.json. Everything here is a GAMEPLAY_ASSUMPTION unless a field says otherwise. Gemini's research values are never edited here; this file only adds what the dataset does not specify, and records where the spec document and the dataset disagree.",
+  "constants": {
+    "gdp_start_b": {
+      "value": 30650,
+      "tag": "OBSERVED_DATA",
+      "note": "Spec section 6.1. Matches $5,671.4B NHE / 18.5% of GDP (CMS 2025)."
+    },
+    "nhe_start_b": {
+      "value": 5671.4,
+      "tag": "OBSERVED_DATA",
+      "note": "CMS National Health Expenditure Accounts, 2025 actual (released Dec 16, 2026)."
+    },
+    "oop_start_b": {
+      "value": 588.4,
+      "tag": "OBSERVED_DATA",
+      "note": "CMS NHE 2025 consumer out-of-pocket spending."
+    },
+    "phi_start_b": {
+      "value": 1766.0,
+      "tag": "OBSERVED_DATA",
+      "note": "CMS NHE 2025 private health insurance spending."
+    },
+    "uninsured_start_pct": {
+      "value": 7.9,
+      "tag": "OBSERVED_DATA",
+      "note": "Census P60-291: 26.7M (7.9%) uninsured all of 2025."
+    },
+    "admin_broad_start_pct": {
+      "value": 34.2,
+      "tag": "CONTESTED_FINDING",
+      "note": "Himmelstein et al. 2020 (2017 data), broad measure. CMS's narrow insurer-overhead measure is about 7-9% of NHE."
+    },
+    "hi_trust_fund_year_start": {
+      "value": 2040,
+      "tag": "CONTESTED_FINDING",
+      "note": "CBO (Feb 2026) says 2040; the 2025 Medicare Trustees said 2033."
+    },
+    "baseline_nhe_growth_pct_yr": {
+      "value": 5.5,
+      "tag": "GAMEPLAY_ASSUMPTION",
+      "note": "Health spending grows faster than the economy without reform (CMS actuaries project this). 5.5%/yr is a round planning figure, not a CMS number."
+    },
+    "approval_start": {
+      "value": 52,
+      "tag": "GAMEPLAY_ASSUMPTION",
+      "note": "Dataset normalized_indices.public_approval."
+    },
+    "capital_start": {
+      "value": 3,
+      "tag": "GAMEPLAY_ASSUMPTION"
+    },
+    "capital_per_turn": {
+      "value": 1,
+      "tag": "GAMEPLAY_ASSUMPTION"
+    },
+    "capital_bonus_approval_threshold": {
+      "value": 55,
+      "tag": "GAMEPLAY_ASSUMPTION"
+    },
+    "capital_max": {
+      "value": 6,
+      "tag": "GAMEPLAY_ASSUMPTION"
+    },
+    "capital_spend_max": {
+      "value": 3,
+      "tag": "GAMEPLAY_ASSUMPTION"
+    },
+    "capital_pp_per_point": {
+      "value": 0.05,
+      "tag": "GAMEPLAY_ASSUMPTION",
+      "note": "Each point of political capital spent adds 5 percentage points to the chance of passage."
+    },
+    "townhall_capital": {
+      "value": 2,
+      "tag": "GAMEPLAY_ASSUMPTION"
+    },
+    "townhall_approval": {
+      "value": 2,
+      "tag": "GAMEPLAY_ASSUMPTION"
+    },
+    "failed_vote_approval": {
+      "value": -1.5,
+      "tag": "GAMEPLAY_ASSUMPTION"
+    },
+    "approval_coef_passage": {
+      "value": 0.004,
+      "tag": "GAMEPLAY_ASSUMPTION",
+      "note": "Spec 6.4 and dataset formulas_metadata."
+    },
+    "stakeholder_coef_passage": {
+      "value": 0.01,
+      "tag": "GAMEPLAY_ASSUMPTION",
+      "note": "Small, centered term. The dataset's base_passage_prob already reflects difficulty, so stakeholder mood only nudges it."
+    },
+    "polarization_coef": {
+      "value": 0.08,
+      "tag": "GAMEPLAY_ASSUMPTION",
+      "note": "Spec 6.4. Applied as (polarization - 1) x 0.08 x complexity tier, so the default setting adds no extra penalty."
+    },
+    "lag_exponent": {
+      "value": 0.85,
+      "tag": "GAMEPLAY_ASSUMPTION",
+      "note": "Spec 6.2 and dataset lag_ramp_curve."
+    },
+    "transition_amortization_years": {
+      "value": 5,
+      "tag": "GAMEPLAY_ASSUMPTION",
+      "note": "Spec 6.3."
+    },
+    "pass_through_share": {
+      "value": 0.7,
+      "tag": "RESEARCH_ESTIMATE",
+      "note": "Dataset persona_pass_through_share: 70% of employer health cost changes reach wages over about 3 years."
+    },
+    "pass_through_extra_lag_years": {
+      "value": 3,
+      "tag": "GAMEPLAY_ASSUMPTION"
+    },
+    "utilization_b_per_coverage_pp": {
+      "value": 45,
+      "tag": "GAMEPLAY_ASSUMPTION",
+      "note": "1 pp of the population is about 3.4M people; newly covered people are assumed to add about $13k each at the margin. Used only by the Induced Utilization slider."
+    },
+    "access_loss_per_coverage_pp_surge": {
+      "value": 0.6,
+      "tag": "GAMEPLAY_ASSUMPTION",
+      "note": "Extra demand above the default surge setting lengthens waits."
+    },
+    "innovation_per_rx_pct": {
+      "value": 0.4,
+      "tag": "GAMEPLAY_ASSUMPTION",
+      "note": "Pharma innovation index falls 0.4 points per 1% cut in drug prices at the default elasticity; pol_07 at -18% gives -7.2, inside the dataset's -5 to -12 range."
+    },
+    "quality_per_innovation_point": {
+      "value": 0.3,
+      "tag": "GAMEPLAY_ASSUMPTION"
+    },
+    "household_tax_rate_pol15": {
+      "value": 0.044,
+      "tag": "GAMEPLAY_ASSUMPTION",
+      "note": "Dataset: the package raises about $1.10T/yr from households. Spread over roughly $25T of personal income that is about 4.4% of income. Shown as a flat rate for illustration; a real package could be more progressive."
+    },
+    "employer_tax_rate_pol15": {
+      "value": 0.075,
+      "tag": "GAMEPLAY_ASSUMPTION",
+      "note": "Spec 4.6 (7.5% employer payroll tax) with the dataset's first $500k of payroll exempt."
+    },
+    "employer_tax_exempt_payroll": {
+      "value": 500000,
+      "tag": "GAMEPLAY_ASSUMPTION"
+    },
+    "private_premium_share_of_savings": {
+      "value": 0.31,
+      "tag": "OBSERVED_DATA",
+      "note": "Private insurance is 31% of NHE (CMS 2025), so 31% of a national spending change is assumed to reach private premiums."
+    },
+    "event_chance_per_turn": {
+      "value": 0.5,
+      "tag": "GAMEPLAY_ASSUMPTION",
+      "note": "At most one random event per turn, from turn 2. Which event is drawn is weighted by the dataset's event probabilities."
+    },
+    "election_turns": {
+      "value": [
+        5,
+        9,
+        13
+      ],
+      "tag": "GAMEPLAY_ASSUMPTION",
+      "note": "Dataset evt_05: elections in years 2, 4 and 6."
+    },
+    "approval_mean_reversion": {
+      "value": 0.05,
+      "tag": "GAMEPLAY_ASSUMPTION"
+    },
+    "approval_per_household_pct": {
+      "value": 0.12,
+      "tag": "GAMEPLAY_ASSUMPTION",
+      "note": "Each 1% fall in typical households' net health costs adds 0.12 approval points per half-year."
+    }
+  },
+  "difficulty": {
+    "cooperative": {
+      "label": "Cooperative Congress",
+      "polarization": 0.7,
+      "congress_mod": 0.05
+    },
+    "divided": {
+      "label": "Divided Congress",
+      "polarization": 1.0,
+      "congress_mod": 0.0
+    },
+    "gridlocked": {
+      "label": "Gridlocked Congress",
+      "polarization": 1.3,
+      "congress_mod": -0.05
+    }
+  },
+  "objectives": {
+    "source_note": "The 10 neutral objectives and weights of spec section 6.6. The dataset's national_objectives_10 instead repeats the original campaign's goals (for example 'eliminate employment-based insurance'), which would hardcode one reform path as the winner, so it is not used for scoring. Thresholds marked 'calibrated' were set by balance testing (see QA report).",
+    "list": [
+      {
+        "id": "obj_01",
+        "name": "Population coverage",
+        "metric": "coverage_pct",
+        "weight": 15,
+        "zero": 92.1,
+        "full": 96.0,
+        "unit": "%",
+        "higher_is_better": true,
+        "spec_target": "100%",
+        "calibrated": true
+      },
+      {
+        "id": "obj_02",
+        "name": "Health spending share of GDP",
+        "metric": "nhe_pct_gdp",
+        "weight": 15,
+        "zero": 20.5,
+        "full": 17.5,
+        "unit": "% of GDP",
+        "higher_is_better": false,
+        "spec_target": "<= 16.0% (0 at 21%)",
+        "calibrated": true
+      },
+      {
+        "id": "obj_03",
+        "name": "Added federal deficit",
+        "metric": "deficit_delta_b",
+        "weight": 10,
+        "zero": 300,
+        "full": 0,
+        "unit": "$B/yr",
+        "higher_is_better": false,
+        "spec_target": "full at <= $0, 0 at +$300B"
+      },
+      {
+        "id": "obj_04",
+        "name": "Care quality index",
+        "metric": "quality",
+        "weight": 10,
+        "zero": 100,
+        "full": 115,
+        "unit": "index",
+        "higher_is_better": true,
+        "spec_target": ">= 115"
+      },
+      {
+        "id": "obj_05",
+        "name": "Timely access index",
+        "metric": "access",
+        "weight": 10,
+        "zero": 100,
+        "full": 115,
+        "unit": "index",
+        "higher_is_better": true,
+        "spec_target": ">= 115"
+      },
+      {
+        "id": "obj_06",
+        "name": "Provider financial viability",
+        "metric": "viability",
+        "weight": 10,
+        "zero": 100,
+        "full": 110,
+        "unit": "index",
+        "higher_is_better": true,
+        "spec_target": ">= 110",
+        "penalty": "Minus 2 points if the rural hospital margin ends below 0%."
+      },
+      {
+        "id": "obj_07",
+        "name": "Household and employer health costs",
+        "metric": "burden_pct",
+        "weight": 10,
+        "zero": 0,
+        "full": -10,
+        "unit": "% vs. no reform",
+        "higher_is_better": false,
+        "spec_target": "Spec scores out-of-pocket spending only (<= $300B/yr). Changed so new health taxes and premiums count too; otherwise a $2T tax would score as free.",
+        "calibrated": true
+      },
+      {
+        "id": "obj_08",
+        "name": "Prescription drug affordability",
+        "metric": "rx_index",
+        "weight": 10,
+        "zero": 100,
+        "full": 120,
+        "unit": "index",
+        "higher_is_better": true,
+        "spec_target": ">= 120"
+      },
+      {
+        "id": "obj_09",
+        "name": "Administrative cost cut",
+        "metric": "admin_cut_pp",
+        "weight": 5,
+        "zero": 0,
+        "full": 3,
+        "unit": "pp of health spending",
+        "higher_is_better": true,
+        "spec_target": "broad admin share <= 20% (from 34.2%)",
+        "calibrated": true
+      },
+      {
+        "id": "obj_10",
+        "name": "Medicare trust fund solvency",
+        "metric": "hi_year",
+        "weight": 5,
+        "zero": 2040,
+        "full": 2048,
+        "unit": "year",
+        "higher_is_better": true,
+        "spec_target": ">= 2050",
+        "calibrated": true
+      }
+    ],
+    "grades": [
+      {
+        "min": 90,
+        "grade": "A"
+      },
+      {
+        "min": 80,
+        "grade": "B"
+      },
+      {
+        "min": 70,
+        "grade": "C"
+      },
+      {
+        "min": 60,
+        "grade": "D"
+      },
+      {
+        "min": 0,
+        "grade": "F"
+      }
+    ]
+  },
+  "pathways": {
+    "market_oriented": {
+      "label": "Market-oriented",
+      "short": "Market"
+    },
+    "incremental": {
+      "label": "Incremental ACA",
+      "short": "Incremental"
+    },
+    "public_option": {
+      "label": "Public option",
+      "short": "Public option"
+    },
+    "regulated_multipayer": {
+      "label": "Regulated multipayer",
+      "short": "Multipayer"
+    },
+    "single_payer": {
+      "label": "Single-payer",
+      "short": "Single-payer"
+    },
+    "financing": {
+      "label": "Financing",
+      "short": "Financing"
+    },
+    "supply_side": {
+      "label": "Supply side",
+      "short": "Supply"
+    }
+  },
+  "election_lean": {
+    "note": "An election sets a lean L between -0.15 and +0.15 (dataset evt_05). Market-oriented bills gain L; public option, multipayer, single-payer and tax bills lose L; incremental and supply bills are unaffected. A negative L helps the second group. Symmetric by design.",
+    "plus": [
+      "market_oriented"
+    ],
+    "minus": [
+      "public_option",
+      "regulated_multipayer",
+      "single_payer",
+      "financing"
+    ]
+  },
+  "supersession": {
+    "note": "Single-payer replaces private and exchange coverage, so policies that work through private insurance, exchanges, Medicaid eligibility or all-payer hospital rates phase out as it phases in (effect x (1 - single-payer realization)). They cannot be proposed after single-payer passes. Single-payer and the regulated multipayer system are alternative national designs: once one passes, the other is off the table.",
+    "pol_14_supersedes": [
+      "pol_02",
+      "pol_05",
+      "pol_06",
+      "pol_08",
+      "pol_10",
+      "pol_11",
+      "pol_12",
+      "pol_13"
+    ],
+    "mutually_exclusive": [
+      [
+        "pol_12",
+        "pol_14"
+      ]
+    ],
+    "overlaps": [
+      {
+        "when": "pol_12",
+        "reduces": "pol_13",
+        "factor": 0.5,
+        "fields": [
+          "nhe_b",
+          "deficit_b",
+          "admin_pp",
+          "oop_pct"
+        ],
+        "note": "A regulated multipayer system already sets standard fee schedules (as in Germany), so all-payer hospital rate setting on top of it adds half its stand-alone savings. Avoids counting the same savings twice."
+      }
+    ]
+  },
+  "policies": {
+    "pol_01": {
+      "tier": 1,
+      "oop_pct": -1,
+      "fed_share": 0.4,
+      "hi_years": 0.3,
+      "summary": "Require hospitals and insurers to post real prices and offer bundled prices for common procedures, with penalties for hiding them.",
+      "pro": "Lets patients and employers compare prices.",
+      "con": "Direct savings in studies so far are modest."
+    },
+    "pol_02": {
+      "tier": 1,
+      "oop_pct": 4,
+      "fed_share": 0.4,
+      "hi_years": 0,
+      "summary": "Expand tax-free Health Savings Accounts, decouple them from high-deductible plans and raise contribution limits.",
+      "pro": "More consumer control and price shopping.",
+      "con": "Costs federal revenue and raises out-of-pocket exposure."
+    },
+    "pol_03": {
+      "tier": 2,
+      "oop_pct": -1,
+      "fed_share": 0.4,
+      "hi_years": 1.0,
+      "summary": "Pay the same rate for the same outpatient service whether a hospital department or an independent clinic provides it.",
+      "pro": "CBO-scored Medicare savings.",
+      "con": "Hospitals lose a revenue stream."
+    },
+    "pol_04": {
+      "tier": 2,
+      "oop_pct": 0,
+      "fed_share": 0.4,
+      "hi_years": 0.3,
+      "summary": "Cap non-economic malpractice damages and create safe harbors for following clinical guidelines.",
+      "pro": "Less defensive medicine and lower liability premiums.",
+      "con": "Limits compensation for injured patients."
+    },
+    "pol_05": {
+      "tier": 3,
+      "oop_pct": 2,
+      "fed_share": 0.4,
+      "hi_years": 0,
+      "summary": "Cap the tax break for employer health plans at the median premium.",
+      "pro": "Large federal revenue and pressure on costly plans.",
+      "con": "Some workers trim or drop coverage."
+    },
+    "pol_06": {
+      "tier": 1,
+      "oop_pct": -3,
+      "fed_share": 0.6,
+      "hi_years": 0,
+      "summary": "Make the enhanced ACA premium tax credits permanent and remove the income cliff.",
+      "pro": "Keeps marketplace coverage affordable.",
+      "con": "Adds federal spending."
+    },
+    "pol_07": {
+      "tier": 2,
+      "oop_pct": -4,
+      "fed_share": 0.4,
+      "hi_years": 2.0,
+      "summary": "Let Medicare negotiate more drug prices each year and extend the negotiated prices to private plans.",
+      "pro": "Large drug savings for patients and payers.",
+      "con": "Contested effect on future drug development."
+    },
+    "pol_08": {
+      "tier": 2,
+      "oop_pct": -2,
+      "fed_share": 0.6,
+      "hi_years": 0,
+      "summary": "Offer full federal funding at first so the remaining states expand Medicaid.",
+      "pro": "Covers low-income adults and helps rural hospitals.",
+      "con": "Adds federal spending."
+    },
+    "pol_09": {
+      "tier": 1,
+      "oop_pct": 0,
+      "fed_share": 0.4,
+      "hi_years": 0.5,
+      "summary": "Standardize electronic claims and real-time prior authorization across insurers and Medicare Advantage.",
+      "pro": "Less paperwork and faster care decisions.",
+      "con": "Upfront IT cost; insurers lose a cost-control lever."
+    },
+    "pol_10": {
+      "tier": 3,
+      "oop_pct": -4,
+      "fed_share": 0.6,
+      "hi_years": 0,
+      "summary": "Offer a public plan on the ACA marketplaces that pays providers 125% of Medicare rates.",
+      "pro": "Competition for private insurers.",
+      "con": "Pressure on hospital revenue."
+    },
+    "pol_11": {
+      "tier": 2,
+      "oop_pct": -2,
+      "fed_share": 0.6,
+      "hi_years": 0,
+      "summary": "Let people aged 55 to 64 buy into Medicare.",
+      "pro": "Coverage security before retirement.",
+      "con": "Moves older, costlier patients out of private risk pools."
+    },
+    "pol_12": {
+      "tier": 4,
+      "oop_pct": -15,
+      "fed_share": 0.6,
+      "hi_years": 0,
+      "summary": "Enroll everyone automatically in regulated private or nonprofit plans with standard benefits and risk equalization, as in Germany or Switzerland.",
+      "pro": "Near-universal coverage while keeping private plans.",
+      "con": "Large transition and strong industry pushback."
+    },
+    "pol_13": {
+      "tier": 3,
+      "oop_pct": -3,
+      "fed_share": 0.4,
+      "hi_years": 2.0,
+      "summary": "Set hospital rates for all payers and move hospitals to global budgets, as in Maryland.",
+      "pro": "Strong cost discipline.",
+      "con": "Hospitals warn of less money for reinvestment."
+    },
+    "pol_14": {
+      "tier": 4,
+      "oop_pct": -65,
+      "fed_share": 1.0,
+      "hi_years": -6,
+      "summary": "One public national health plan for everyone, with no premiums, deductibles or copays for covered care, paying providers blended rates.",
+      "pro": "Universal coverage and the largest administrative and drug savings.",
+      "con": "Very large federal financing need and a demand surge."
+    },
+    "pol_15": {
+      "tier": 3,
+      "oop_pct": 0,
+      "fed_share": 0.4,
+      "hi_years": 6,
+      "summary": "Dedicated health taxes: about $1.10T a year from households and $950B from employers, with the first $500k of payroll exempt.",
+      "pro": "Pays for coverage without new borrowing.",
+      "con": "A large, visible tax increase."
+    },
+    "pol_16": {
+      "tier": 1,
+      "oop_pct": 0,
+      "fed_share": 0.4,
+      "hi_years": -0.3,
+      "summary": "Fund new residency slots in primary care and psychiatry and waive tuition for clinicians in underserved areas.",
+      "pro": "More doctors and nurses where they are short.",
+      "con": "Takes years to produce clinicians."
+    },
+    "pol_17": {
+      "tier": 1,
+      "oop_pct": 0,
+      "fed_share": 0.4,
+      "hi_years": -0.5,
+      "summary": "Grants and cost-based payment to keep essential rural hospitals open, plus telehealth.",
+      "pro": "Protects rural emergency care.",
+      "con": "Ongoing federal cost."
+    },
+    "pol_18": {
+      "tier": 1,
+      "oop_pct": -3,
+      "fed_share": 0.4,
+      "hi_years": 0.5,
+      "summary": "Expand community health centers and remove cost sharing for key chronic-disease drugs.",
+      "pro": "Better health over time.",
+      "con": "Contested whether prevention saves money overall."
+    }
+  },
+  "events": {
+    "evt_01": {
+      "kind": "recession",
+      "duration": 2,
+      "headline": "Recession hits",
+      "text": "Unemployment rises, people lose job-based coverage and tax revenue falls.",
+      "gdp_growth_pp": -2.5,
+      "uninsured_pp": 1.4,
+      "uninsured_decay_turns": 4,
+      "federal_deficit_b": 140,
+      "approval_delta": -5
+    },
+    "evt_02": {
+      "kind": "pandemic",
+      "duration": 2,
+      "headline": "Respiratory surge",
+      "text": "A new respiratory strain fills hospitals.",
+      "nhe_shock_b": 180,
+      "access_delta": -8,
+      "provider_viability_delta": -6,
+      "quality_delta": -3,
+      "index_decay": 0.25
+    },
+    "evt_03": {
+      "kind": "drug_wave",
+      "headline": "Breakthrough drug wave",
+      "text": "New GLP-1 and specialty drugs arrive: better outcomes, higher drug bills.",
+      "nhe_shock_b": 95,
+      "rx_index_delta": -4,
+      "quality_delta": 3,
+      "innovation_delta": 4,
+      "permanent": true
+    },
+    "evt_04": {
+      "kind": "rural_closures",
+      "headline": "Rural hospital closures",
+      "text": "Several rural hospitals close in the South and Midwest.",
+      "access_delta": -5,
+      "provider_viability_delta": -7,
+      "rural_margin_pp": -3.0,
+      "index_decay": 0.15
+    },
+    "evt_05": {
+      "kind": "election",
+      "headline": "Election results",
+      "text": "Control of Congress shifts. Some bills get easier and others harder."
+    },
+    "evt_06": {
+      "kind": "inflation",
+      "duration": 2,
+      "headline": "Medical inflation spike",
+      "text": "Wages for clinical staff and device prices jump.",
+      "nhe_growth_pp": 1.8,
+      "household_oop_pct": 6.0
+    },
+    "evt_07": {
+      "kind": "cyberattack",
+      "duration": 4,
+      "headline": "Claims clearinghouse hacked",
+      "text": "A cyberattack takes down billing systems nationwide.",
+      "admin_delta_pct_nhe": 0.4,
+      "provider_viability_delta": -4,
+      "one_time_cost_b": 12,
+      "index_decay": 0.25
+    },
+    "evt_08": {
+      "kind": "bipartisan",
+      "duration": 2,
+      "headline": "Bipartisan health commission",
+      "text": "Both parties back a joint plan on chronic disease.",
+      "congress_modifier_delta": 0.1,
+      "approval_delta": 4
+    },
+    "evt_09": {
+      "kind": "court",
+      "duration": 2,
+      "headline": "Supreme Court ruling",
+      "text": "The Court limits federal and state mandates. Big structural bills get harder and slower.",
+      "passage_prob_shock": -0.1,
+      "lag_add_years": 1,
+      "affects": [
+        "pol_10",
+        "pol_12",
+        "pol_13",
+        "pol_14"
+      ]
+    },
+    "evt_10": {
+      "kind": "generics",
+      "headline": "Generic and biosimilar wave",
+      "text": "Patents expire and cheaper biosimilars arrive.",
+      "nhe_shock_b": -55,
+      "rx_index_delta": 6,
+      "permanent": true
+    }
+  },
+  "personas": {
+    "note": "Annual dollar effects on six representative people. Formulas in the Methods panel. Not scored; they feed public approval."
+  }
+}

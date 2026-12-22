@@ -1,0 +1,1304 @@
+{
+  "schema_version": "0.1.0",
+  "project": "The Healthcare Architect",
+  "assignment": "Assignment 001 \u2014 Research & Simulation Intelligence",
+  "created_date": "2026-12-22",
+  "author": "Gemini Agent (Research Lead)",
+  "epistemology_tags": {
+    "OBSERVED_DATA": "Verified official data with exact source and data year.",
+    "RESEARCH_ESTIMATE": "Credible external modeling or meta-analysis with source and range.",
+    "CONTESTED_FINDING": "Area where reputable economists or agencies disagree materially; both sides noted.",
+    "GAMEPLAY_ASSUMPTION": "Calibrated tuning parameter required for playable balance and strategy depth."
+  },
+  "simulation_config": {
+    "horizon_years": 8,
+    "turns_total": 16,
+    "decisions_per_year": 2,
+    "starting_year": 2026,
+    "starting_congress_composition": {
+      "mode": "divided_competitive",
+      "baseline_passage_modifier": 0.0,
+      "filibuster_threshold_pct": 60,
+      "reconciliation_threshold_pct": 51,
+      "tag": "GAMEPLAY_ASSUMPTION"
+    },
+    "zero_paid_apis": true,
+    "local_storage_key": "healthcare_architect_save_v1",
+    "assumption_sliders_v0_3": [
+      {
+        "id": "admin_savings_multiplier",
+        "label": "Administrative Savings Realization",
+        "min": 0.5,
+        "max": 1.3,
+        "default": 1.0,
+        "step": 0.1
+      },
+      {
+        "id": "utilization_surge_factor",
+        "label": "Induced Utilization Surge",
+        "min": 0.5,
+        "max": 1.5,
+        "default": 1.0,
+        "step": 0.1
+      },
+      {
+        "id": "rx_innovation_elasticity",
+        "label": "Pharma R&D Sensitivity to Price Controls",
+        "min": 0.3,
+        "max": 1.5,
+        "default": 1.0,
+        "step": 0.1
+      },
+      {
+        "id": "gdp_growth_annual_pct",
+        "label": "Baseline Nominal GDP Growth (%/yr)",
+        "min": 2.5,
+        "max": 6.0,
+        "default": 4.5,
+        "step": 0.25
+      },
+      {
+        "id": "political_polarization",
+        "label": "Congressional Polarization Factor",
+        "min": 0.5,
+        "max": 1.5,
+        "default": 1.0,
+        "step": 0.1
+      }
+    ]
+  },
+  "baseline_us_state": {
+    "nhe_total_trillions_usd": {
+      "value": 5.7,
+      "data_year": 2025,
+      "yoy_growth_pct": 7.6,
+      "source": "CMS National Health Expenditure Accounts (released Dec 16, 2026)",
+      "tag": "OBSERVED_DATA"
+    },
+    "nhe_2024_trillions_usd": {
+      "value": 5.3,
+      "data_year": 2024,
+      "source": "CMS NHE Accounts",
+      "tag": "OBSERVED_DATA"
+    },
+    "nhe_pct_gdp": {
+      "value": 18.5,
+      "data_year": 2025,
+      "prior_year_2024": 18.1,
+      "oecd_peer_avg_2024_consumption": 11.2,
+      "source": "CMS NHE Accounts (Dec 2026) / KFF-OECD (Nov 2026)",
+      "tag": "OBSERVED_DATA"
+    },
+    "nhe_per_capita_usd": {
+      "value": 16667,
+      "data_year": 2025,
+      "yoy_growth_pct": 7.1,
+      "oecd_peer_avg_2024_usd": 7860,
+      "source": "CMS NHE Accounts (Dec 2026) / Health System Tracker (Mar 2026)",
+      "tag": "OBSERVED_DATA"
+    },
+    "spending_breakdown_2025_billions": {
+      "medicare": {
+        "value": 1218.2,
+        "share_pct": 21.0,
+        "yoy_growth_pct": 8.3,
+        "source": "CMS NHE 2025 (Dec 2026)",
+        "tag": "OBSERVED_DATA"
+      },
+      "medicaid": {
+        "value": 1030.2,
+        "share_pct": 18.0,
+        "yoy_growth_pct": 9.6,
+        "source": "CMS NHE 2025 (Dec 2026)",
+        "tag": "OBSERVED_DATA"
+      },
+      "private_health_insurance": {
+        "value": 1766.0,
+        "share_pct": 31.0,
+        "yoy_growth_pct": 8.2,
+        "source": "CMS NHE 2025 (Dec 2026)",
+        "tag": "OBSERVED_DATA"
+      },
+      "out_of_pocket": {
+        "value": 588.4,
+        "share_pct": 10.0,
+        "yoy_growth_pct": 5.8,
+        "source": "CMS NHE 2025 (Dec 2026)",
+        "tag": "OBSERVED_DATA"
+      }
+    },
+    "coverage_2025": {
+      "insured_any_part_pct": {
+        "value": 92.1,
+        "source": "U.S. Census Bureau P60-291 (Sep 2026)",
+        "tag": "OBSERVED_DATA"
+      },
+      "uninsured_full_year_pct": {
+        "value": 7.9,
+        "count_millions": 26.7,
+        "source": "U.S. Census Bureau P60-291 (Sep 2026)",
+        "tag": "OBSERVED_DATA"
+      },
+      "working_age_uninsured_2026_pct": {
+        "value": 11.2,
+        "prior_2024_pct": 8.9,
+        "source": "Commonwealth Fund 2026 Biennial Survey (via AHA Oct 2026)",
+        "tag": "OBSERVED_DATA"
+      },
+      "private_total_pct": {
+        "value": 65.7,
+        "source": "U.S. Census Bureau P60-291 (Sep 2026)",
+        "tag": "OBSERVED_DATA"
+      },
+      "employer_sponsored_pct": {
+        "value": 53.5,
+        "covered_under_65_millions": 157,
+        "source": "Census P60-291 / KFF 2026 EHBS",
+        "tag": "OBSERVED_DATA"
+      },
+      "direct_purchase_pct": {
+        "value": 10.5,
+        "source": "U.S. Census Bureau P60-291 (Sep 2026)",
+        "tag": "OBSERVED_DATA"
+      },
+      "public_total_pct": {
+        "value": 35.8,
+        "source": "U.S. Census Bureau P60-291 (Sep 2026)",
+        "tag": "OBSERVED_DATA"
+      },
+      "medicare_pct": {
+        "value": 20.1,
+        "source": "U.S. Census Bureau P60-291 (Sep 2026)",
+        "tag": "OBSERVED_DATA"
+      },
+      "medicaid_pct": {
+        "value": 17.1,
+        "source": "U.S. Census Bureau P60-291 (Sep 2026)",
+        "tag": "OBSERVED_DATA"
+      },
+      "tricare_pct": {
+        "value": 2.8,
+        "source": "U.S. Census Bureau P60-291 (Sep 2026)",
+        "tag": "OBSERVED_DATA"
+      },
+      "va_champva_pct": {
+        "value": 1.2,
+        "source": "U.S. Census Bureau P60-291 (Sep 2026)",
+        "tag": "OBSERVED_DATA"
+      }
+    },
+    "household_affordability_2026": {
+      "median_household_income_2025_usd": {
+        "value": 87460,
+        "source": "U.S. Census Bureau (Sep 2026)",
+        "tag": "OBSERVED_DATA"
+      },
+      "esi_single_premium_avg_usd": {
+        "value": 9804,
+        "yoy_growth_pct": 5.0,
+        "source": "KFF 2026 EHBS (Oct 2026)",
+        "tag": "OBSERVED_DATA"
+      },
+      "esi_family_premium_avg_usd": {
+        "value": 28303,
+        "yoy_growth_pct": 5.0,
+        "source": "KFF 2026 EHBS (Oct 2026)",
+        "tag": "OBSERVED_DATA"
+      },
+      "esi_family_worker_contrib_usd": {
+        "value": 7471,
+        "yoy_growth_pct": 9.0,
+        "yoy_delta_usd": 621,
+        "source": "KFF 2026 EHBS (Oct 2026)",
+        "tag": "OBSERVED_DATA"
+      },
+      "esi_single_deductible_avg_usd": {
+        "value": 1955,
+        "prior_2025_usd": 1886,
+        "source": "KFF 2026 EHBS (Oct 2026)",
+        "tag": "OBSERVED_DATA"
+      },
+      "plan_mix_pct": {
+        "ppo": 50,
+        "hsa_hdhp": 29,
+        "hmo": 12,
+        "pos": 8,
+        "other": 1,
+        "source": "KFF 2026 EHBS (Oct 2026)",
+        "tag": "OBSERVED_DATA"
+      }
+    },
+    "administrative_costs": {
+      "broad_us_share_pct": {
+        "value": 34.2,
+        "per_capita_usd": 2497,
+        "canada_share_pct": 17.0,
+        "canada_per_capita_usd": 551,
+        "data_year": 2017,
+        "source": "Himmelstein et al., Annals of Internal Medicine (2020)",
+        "tag": "CONTESTED_FINDING"
+      },
+      "cbo_single_payer_admin_savings_pct_gdp_2030": {
+        "value": 1.8,
+        "source": "CBO Publication 57637 (Feb 2022)",
+        "tag": "RESEARCH_ESTIMATE"
+      },
+      "note": "Narrow CMS accounting counts insurer overhead/net cost (~7-9% NHE), whereas broad provider+insurer studies reach ~25-34%."
+    },
+    "prescription_drugs": {
+      "cms_share_nhe_2024_pct": {
+        "value": 8.8,
+        "source": "CMS NHE via Umbrex benchmark (2024)",
+        "tag": "OBSERVED_DATA"
+      },
+      "projected_growth_2025_2034_pct_yr": {
+        "value": 5.7,
+        "source": "CMS NHE Fact Sheet (Dec 2026)",
+        "tag": "RESEARCH_ESTIMATE"
+      },
+      "oecd_retail_pharma_per_capita_2024_ppp": {
+        "us": 1752,
+        "germany": 1338,
+        "canada": 1053,
+        "japan": 1029,
+        "netherlands": 552,
+        "source": "OECD Health Statistics (2024)",
+        "tag": "OBSERVED_DATA"
+      },
+      "us_to_oecd_price_ratio": {
+        "value": 2.78,
+        "data_year": 2022,
+        "source": "RAND RR-A788-3 (Feb 2024)",
+        "tag": "RESEARCH_ESTIMATE"
+      },
+      "specialty_share_net_spend_2024_pct": {
+        "value": 54.0,
+        "prior_2019_pct": 47.0,
+        "source": "IQVIA Institute (2025)",
+        "tag": "OBSERVED_DATA"
+      }
+    },
+    "provider_capacity_and_rural": {
+      "physicians_per_1000": {
+        "value": 2.79,
+        "data_year": 2021,
+        "source": "OECD via Trading Economics",
+        "tag": "OBSERVED_DATA"
+      },
+      "nurses_per_1000": {
+        "value": 12.59,
+        "data_year": 2024,
+        "source": "OECD via Trading Economics",
+        "tag": "OBSERVED_DATA"
+      },
+      "hospital_beds_per_1000": {
+        "value": 2.75,
+        "data_year": 2022,
+        "source": "OECD via Trading Economics",
+        "tag": "OBSERVED_DATA"
+      },
+      "rural_physicians_per_100k": {
+        "value": 30,
+        "urban_physicians_per_100k": 263,
+        "source": "AHA America's Rural Hospitals at a Crossroads",
+        "tag": "OBSERVED_DATA"
+      },
+      "rural_hospitals_negative_margin_pct": {
+        "value": 40.0,
+        "total_rural_hospitals_approx": 1800,
+        "source": "AHA",
+        "tag": "OBSERVED_DATA"
+      },
+      "rural_uncompensated_care_2024_billions": {
+        "value": 5.0,
+        "medicare_underpayments_2024_billions": 7.0,
+        "source": "AHA",
+        "tag": "OBSERVED_DATA"
+      }
+    },
+    "health_outcomes_2024": {
+      "life_expectancy_birth_years": {
+        "value": 79.0,
+        "female": 81.4,
+        "male": 76.5,
+        "at_65": 19.7,
+        "source": "CDC NCHS Data Brief 548 (Jan 2026)",
+        "tag": "OBSERVED_DATA"
+      },
+      "infant_mortality_per_100k": {
+        "value": 552.5,
+        "source": "CDC NCHS Data Brief 548 (Jan 2026)",
+        "tag": "OBSERVED_DATA"
+      },
+      "maternal_mortality_per_100k": {
+        "value": 17.9,
+        "prior_2023": 18.6,
+        "source": "CDC NCHS Health E-Stat 113 (Mar 2026)",
+        "tag": "OBSERVED_DATA"
+      }
+    },
+    "fiscal_context_2026": {
+      "federal_deficit_2026_trillions": {
+        "value": 1.9,
+        "pct_gdp": 5.8,
+        "projected_2036_trillions": 3.1,
+        "projected_2036_pct_gdp": 6.7,
+        "source": "CBO Budget & Economic Outlook 2026-2036 (Feb 2026)",
+        "tag": "RESEARCH_ESTIMATE"
+      },
+      "debt_held_by_public_2026_pct_gdp": {
+        "value": 101.0,
+        "projected_2036_pct_gdp": 120.0,
+        "source": "CBO (Feb 2026)",
+        "tag": "RESEARCH_ESTIMATE"
+      },
+      "federal_outlays_2026_trillions": {
+        "value": 7.4,
+        "pct_gdp": 23.3,
+        "revenues_trillions": 5.6,
+        "revenues_pct_gdp": 17.5,
+        "source": "CBO (Feb 2026)",
+        "tag": "RESEARCH_ESTIMATE"
+      },
+      "medicare_hi_trust_fund_depletion_year": {
+        "cbo_estimate": 2040,
+        "trustees_2025_estimate": 2033,
+        "source": "CBO Pub 62165 (Feb 2026) vs. 2025 Medicare Trustees",
+        "tag": "CONTESTED_FINDING"
+      }
+    },
+    "normalized_indices": {
+      "healthcare_quality": 100,
+      "timely_access": 100,
+      "provider_viability": 100,
+      "defense_readiness": 100,
+      "pharma_innovation": 100,
+      "public_approval": 52,
+      "international_influence": 100,
+      "tag": "GAMEPLAY_ASSUMPTION"
+    }
+  },
+  "national_objectives_10": [
+    {
+      "id": "obj_01",
+      "name": "Population Coverage",
+      "baseline": "92.1% (Census 2025)",
+      "target": 100.0,
+      "unit": "%",
+      "original_card_23_result": "100% (Achieved)",
+      "weight": 15
+    },
+    {
+      "id": "obj_02",
+      "name": "Primary Private Premiums",
+      "baseline": "$28,303 family avg ESI",
+      "target": 0.0,
+      "unit": "USD/yr (or <=5% income for multipayer alt)",
+      "original_card_23_result": "$0 (Achieved)",
+      "weight": 10
+    },
+    {
+      "id": "obj_03",
+      "name": "Employment-Based Primary Insurance",
+      "baseline": "53.5% population",
+      "target": "Eliminated or fully decoupled/optional",
+      "unit": "status",
+      "original_card_23_result": "Eliminated (Achieved)",
+      "weight": 8
+    },
+    {
+      "id": "obj_04",
+      "name": "Essential Care Deductibles & Copays",
+      "baseline": "$1,955 single deductible",
+      "target": 0.0,
+      "unit": "USD/yr (essential)",
+      "original_card_23_result": "$0 (Achieved)",
+      "weight": 10
+    },
+    {
+      "id": "obj_05",
+      "name": "Essential Prescription Coverage",
+      "baseline": "Variable / high OOP",
+      "target": "Universal",
+      "unit": "status",
+      "original_card_23_result": "Universal (Achieved)",
+      "weight": 8
+    },
+    {
+      "id": "obj_06",
+      "name": "Healthcare Spending / GDP",
+      "baseline": "18.5% (2025 CMS)",
+      "target": 16.0,
+      "unit": "% GDP (<=16.0%)",
+      "original_card_23_result": "16.22% (Missed by 0.22 pp)",
+      "weight": 14
+    },
+    {
+      "id": "obj_07",
+      "name": "Additional Structural Deficit",
+      "baseline": "$0 incremental",
+      "target": 0.0,
+      "unit": "USD Billions/yr (<= $0)",
+      "original_card_23_result": "Unverified / $499B unresolved",
+      "weight": 14
+    },
+    {
+      "id": "obj_08",
+      "name": "Healthcare Quality Index",
+      "baseline": 100,
+      "target": 100,
+      "unit": "index (>=100)",
+      "original_card_23_result": "119 (Achieved)",
+      "weight": 7
+    },
+    {
+      "id": "obj_09",
+      "name": "Timely Access Index",
+      "baseline": 100,
+      "target": 100,
+      "unit": "index (>=100)",
+      "original_card_23_result": "120 (Achieved)",
+      "weight": 7
+    },
+    {
+      "id": "obj_10",
+      "name": "Provider Financial Viability Index",
+      "baseline": 100,
+      "target": 100,
+      "unit": "index (>=100)",
+      "original_card_23_result": "117 (Achieved)",
+      "weight": 7
+    }
+  ],
+  "original_campaign_audit": {
+    "source_title": "Project Upgrade 012 \u2014 The Healthcare Architect (Card 23, 24, 26, 29, 31)",
+    "duration_years": 8,
+    "decisions_completed": 16,
+    "legislation_passed": 12,
+    "legislative_success_rate_pct": 75.0,
+    "visual_artifacts": 31,
+    "baseline_used_in_original": {
+      "year": 2024,
+      "nhe_t": 5.3,
+      "gdp_pct": 18.0,
+      "per_capita_usd": 15474,
+      "coverage_pct": 91.8
+    },
+    "final_projected_results": {
+      "coverage_pct": 100.0,
+      "nhe_after_t": 4.775,
+      "gdp_pct": 16.22,
+      "annual_modeled_savings_b": 525,
+      "gross_savings_b": 930,
+      "reinvested_costs_b": 405,
+      "unresolved_annual_financing_b": 499,
+      "one_time_transition_commitments_b": 650,
+      "quality_index": 119,
+      "access_index": 120,
+      "provider_viability_index": 117,
+      "objectives_achieved": "8/10",
+      "score": "88/100 (Grade B)"
+    },
+    "note": "Original 2026-12-11 & 2026-12-21 deepaknair.com web pages were policy-blocked from automated browse/search in this environment; audit figures are verified directly from the original Project Upgrade 012 campaign cards stored in Google Drive."
+  },
+  "household_stakeholder_personas": [
+    {
+      "id": "p_single_worker",
+      "name": "Single Working Adult",
+      "age": 32,
+      "income_usd": 62000,
+      "baseline_premium_usd": 1920,
+      "baseline_oop_usd": 1150,
+      "baseline_tax_share_usd": 3800,
+      "employer_contrib_hidden_usd": 7884,
+      "key_sensitivity": "Payroll tax vs. eliminated premium & deductible",
+      "tag": "GAMEPLAY_ASSUMPTION"
+    },
+    {
+      "id": "p_family_four",
+      "name": "Middle-Class Family of Four",
+      "age": 41,
+      "income_usd": 87460,
+      "baseline_premium_usd": 7471,
+      "baseline_oop_usd": 2400,
+      "baseline_tax_share_usd": 5200,
+      "employer_contrib_hidden_usd": 20832,
+      "key_sensitivity": "Net cash flow (taxes minus $7,471 worker premium + OOP); anchored to 2025 Census median income & 2026 KFF EHBS",
+      "tag": "OBSERVED_DATA"
+    },
+    {
+      "id": "p_small_biz",
+      "name": "Small-Business Owner (18 Employees)",
+      "revenue_usd": 1800000,
+      "payroll_usd": 950000,
+      "baseline_health_spend_usd": 162000,
+      "baseline_admin_hours_yr": 220,
+      "key_sensitivity": "Employer payroll tax exemption threshold (e.g., first $500k exempt) vs. private ESI burden",
+      "tag": "GAMEPLAY_ASSUMPTION"
+    },
+    {
+      "id": "p_retired_couple",
+      "name": "Retired Couple (Age 68)",
+      "income_usd": 64000,
+      "baseline_premium_usd": 4900,
+      "baseline_oop_usd": 2850,
+      "baseline_tax_share_usd": 1800,
+      "key_sensitivity": "Medicare HI trust fund solvency, Rx caps, Medigap elimination, wait times",
+      "tag": "GAMEPLAY_ASSUMPTION"
+    },
+    {
+      "id": "p_rural_hospital",
+      "name": "Rural Hospital (25-Bed Critical Access)",
+      "revenue_usd": 22000000,
+      "baseline_margin_pct": -2.4,
+      "uncompensated_care_pct": 6.5,
+      "medicare_share_pct": 52,
+      "key_sensitivity": "Uncompensated care drop under universal coverage vs. rate cuts/global budgets; anchored to AHA >40% negative margins",
+      "tag": "RESEARCH_ESTIMATE"
+    },
+    {
+      "id": "p_physician",
+      "name": "Practicing Physician (Primary Care)",
+      "income_usd": 265000,
+      "admin_hours_per_week": 16,
+      "malpractice_cost_usd": 12000,
+      "key_sensitivity": "Admin/prior-auth burden relief vs. reimbursement rate changes and patient volume surge",
+      "tag": "GAMEPLAY_ASSUMPTION"
+    }
+  ],
+  "policy_library": [
+    {
+      "id": "pol_01",
+      "pathway": "market_oriented",
+      "name": "Price Transparency & Shoppable Care Mandate",
+      "annual_nhe_delta_b": {
+        "low": -15,
+        "central": -35,
+        "high": -70
+      },
+      "federal_deficit_delta_b_yr": {
+        "low": -4,
+        "central": -10,
+        "high": -20
+      },
+      "coverage_delta_pp": 0.1,
+      "admin_delta_pct_nhe": -0.1,
+      "rx_price_delta_pct": 0,
+      "quality_delta": 1,
+      "access_delta": 1,
+      "provider_viability_delta": -1,
+      "base_passage_prob": 0.82,
+      "lag_years": 2,
+      "one_time_cost_b": 2,
+      "stakeholders": {
+        "patients": 3,
+        "physicians": -1,
+        "hospitals": -4,
+        "insurers": -2,
+        "employers": 4,
+        "taxpayers": 2
+      },
+      "tag": "RESEARCH_ESTIMATE",
+      "source": "RAND/CMS Hospital Price Transparency studies (modest direct effect)"
+    },
+    {
+      "id": "pol_02",
+      "pathway": "market_oriented",
+      "name": "Expanded HSAs & Tax-Free Health Accounts",
+      "annual_nhe_delta_b": {
+        "low": -5,
+        "central": -18,
+        "high": -45
+      },
+      "federal_deficit_delta_b_yr": {
+        "low": 12,
+        "central": 22,
+        "high": 35
+      },
+      "coverage_delta_pp": 0.2,
+      "admin_delta_pct_nhe": 0.1,
+      "rx_price_delta_pct": -1,
+      "quality_delta": 0,
+      "access_delta": 0,
+      "provider_viability_delta": 1,
+      "base_passage_prob": 0.72,
+      "lag_years": 1,
+      "one_time_cost_b": 1,
+      "stakeholders": {
+        "patients": 1,
+        "physicians": 2,
+        "hospitals": 1,
+        "insurers": 2,
+        "employers": 3,
+        "taxpayers": -2
+      },
+      "tag": "RESEARCH_ESTIMATE",
+      "source": "CBO/KFF HDHP utilization studies (regressive tax expenditure)"
+    },
+    {
+      "id": "pol_03",
+      "pathway": "market_oriented",
+      "name": "Medicare Site-Neutral Payment Reform",
+      "annual_nhe_delta_b": {
+        "low": -12,
+        "central": -22,
+        "high": -35
+      },
+      "federal_deficit_delta_b_yr": {
+        "low": -11,
+        "central": -15.7,
+        "high": -22
+      },
+      "coverage_delta_pp": 0.0,
+      "admin_delta_pct_nhe": -0.1,
+      "rx_price_delta_pct": 0,
+      "quality_delta": 0,
+      "access_delta": 1,
+      "provider_viability_delta": -3,
+      "base_passage_prob": 0.65,
+      "lag_years": 2,
+      "one_time_cost_b": 1,
+      "stakeholders": {
+        "patients": 3,
+        "physicians": 2,
+        "hospitals": -6,
+        "insurers": 2,
+        "employers": 2,
+        "taxpayers": 4
+      },
+      "tag": "RESEARCH_ESTIMATE",
+      "source": "CBO via BPC (Apr 2025): $157B 10-year federal savings"
+    },
+    {
+      "id": "pol_04",
+      "pathway": "market_oriented",
+      "name": "Medical Malpractice / Tort Reform Caps",
+      "annual_nhe_delta_b": {
+        "low": -8,
+        "central": -20,
+        "high": -35
+      },
+      "federal_deficit_delta_b_yr": {
+        "low": -3,
+        "central": -5.4,
+        "high": -8
+      },
+      "coverage_delta_pp": 0.0,
+      "admin_delta_pct_nhe": -0.1,
+      "rx_price_delta_pct": 0,
+      "quality_delta": -1,
+      "access_delta": 1,
+      "provider_viability_delta": 2,
+      "base_passage_prob": 0.58,
+      "lag_years": 3,
+      "one_time_cost_b": 0,
+      "stakeholders": {
+        "patients": -2,
+        "physicians": 5,
+        "hospitals": 3,
+        "insurers": 1,
+        "employers": 1,
+        "taxpayers": 2
+      },
+      "tag": "RESEARCH_ESTIMATE",
+      "source": "CBO Pub 24975 (~$54B 10-yr benchmark; ~0.5% NHE)"
+    },
+    {
+      "id": "pol_05",
+      "pathway": "market_oriented",
+      "name": "Cap Employer Tax Exclusion (50th Percentile)",
+      "annual_nhe_delta_b": {
+        "low": -45,
+        "central": -90,
+        "high": -145
+      },
+      "federal_deficit_delta_b_yr": {
+        "low": -70,
+        "central": -96.5,
+        "high": -125
+      },
+      "coverage_delta_pp": -0.6,
+      "admin_delta_pct_nhe": 0.0,
+      "rx_price_delta_pct": -2,
+      "quality_delta": 0,
+      "access_delta": -1,
+      "provider_viability_delta": -1,
+      "base_passage_prob": 0.35,
+      "lag_years": 2,
+      "one_time_cost_b": 5,
+      "stakeholders": {
+        "patients": -4,
+        "physicians": -1,
+        "hospitals": -2,
+        "insurers": -3,
+        "employers": -3,
+        "taxpayers": 6
+      },
+      "tag": "RESEARCH_ESTIMATE",
+      "source": "CBO Budget Option 60953 ($965B 10-yr, 2025-2034)"
+    },
+    {
+      "id": "pol_06",
+      "pathway": "incremental",
+      "name": "Make Enhanced ACA Subsidies Permanent",
+      "annual_nhe_delta_b": {
+        "low": 15,
+        "central": 30,
+        "high": 45
+      },
+      "federal_deficit_delta_b_yr": {
+        "low": 25,
+        "central": 35,
+        "high": 48
+      },
+      "coverage_delta_pp": 1.6,
+      "admin_delta_pct_nhe": 0.0,
+      "rx_price_delta_pct": 0,
+      "quality_delta": 2,
+      "access_delta": 3,
+      "provider_viability_delta": 3,
+      "base_passage_prob": 0.62,
+      "lag_years": 1,
+      "one_time_cost_b": 2,
+      "stakeholders": {
+        "patients": 5,
+        "physicians": 2,
+        "hospitals": 4,
+        "insurers": 4,
+        "employers": 1,
+        "taxpayers": -4
+      },
+      "tag": "RESEARCH_ESTIMATE",
+      "source": "CBO/Commonwealth Fund enhanced PTC estimates"
+    },
+    {
+      "id": "pol_07",
+      "pathway": "incremental",
+      "name": "Expand Medicare & Commercial Rx Negotiation",
+      "annual_nhe_delta_b": {
+        "low": -45,
+        "central": -95,
+        "high": -160
+      },
+      "federal_deficit_delta_b_yr": {
+        "low": -25,
+        "central": -50,
+        "high": -80
+      },
+      "coverage_delta_pp": 0.1,
+      "admin_delta_pct_nhe": -0.1,
+      "rx_price_delta_pct": -18,
+      "quality_delta": 1,
+      "access_delta": 2,
+      "provider_viability_delta": 0,
+      "base_passage_prob": 0.68,
+      "lag_years": 3,
+      "one_time_cost_b": 3,
+      "stakeholders": {
+        "patients": 6,
+        "physicians": 1,
+        "hospitals": 1,
+        "insurers": 2,
+        "employers": 4,
+        "taxpayers": 5
+      },
+      "tag": "CONTESTED_FINDING",
+      "source": "CBO IRA/Rx negotiation baselines vs. pharma R&D trade-off debate (pharma innovation -5 to -12)"
+    },
+    {
+      "id": "pol_08",
+      "pathway": "incremental",
+      "name": "Federal Medicaid Expansion Incentive / Backstop",
+      "annual_nhe_delta_b": {
+        "low": 10,
+        "central": 28,
+        "high": 45
+      },
+      "federal_deficit_delta_b_yr": {
+        "low": 22,
+        "central": 34,
+        "high": 48
+      },
+      "coverage_delta_pp": 1.2,
+      "admin_delta_pct_nhe": 0.0,
+      "rx_price_delta_pct": -1,
+      "quality_delta": 2,
+      "access_delta": 3,
+      "provider_viability_delta": 5,
+      "base_passage_prob": 0.55,
+      "lag_years": 2,
+      "one_time_cost_b": 5,
+      "stakeholders": {
+        "patients": 4,
+        "physicians": 2,
+        "hospitals": 6,
+        "insurers": 1,
+        "employers": 1,
+        "taxpayers": -3
+      },
+      "tag": "RESEARCH_ESTIMATE",
+      "source": "KFF/AHA non-expansion state coverage gap analyses"
+    },
+    {
+      "id": "pol_09",
+      "pathway": "incremental",
+      "name": "Prior-Auth Automation & Standardized Claims",
+      "annual_nhe_delta_b": {
+        "low": -35,
+        "central": -75,
+        "high": -130
+      },
+      "federal_deficit_delta_b_yr": {
+        "low": -10,
+        "central": -22,
+        "high": -40
+      },
+      "coverage_delta_pp": 0.0,
+      "admin_delta_pct_nhe": -1.3,
+      "rx_price_delta_pct": 0,
+      "quality_delta": 2,
+      "access_delta": 4,
+      "provider_viability_delta": 4,
+      "base_passage_prob": 0.85,
+      "lag_years": 2,
+      "one_time_cost_b": 15,
+      "stakeholders": {
+        "patients": 5,
+        "physicians": 7,
+        "hospitals": 5,
+        "insurers": -3,
+        "employers": 3,
+        "taxpayers": 3
+      },
+      "tag": "GAMEPLAY_ASSUMPTION",
+      "source": "Calibrated to AHA MA prior-auth volume (53M requests in 2024)"
+    },
+    {
+      "id": "pol_10",
+      "pathway": "public_option",
+      "name": "National Public Option (Medicare+25% Hospital Rates)",
+      "annual_nhe_delta_b": {
+        "low": -40,
+        "central": -110,
+        "high": -190
+      },
+      "federal_deficit_delta_b_yr": {
+        "low": -12,
+        "central": -35,
+        "high": -55
+      },
+      "coverage_delta_pp": 2.4,
+      "admin_delta_pct_nhe": -0.8,
+      "rx_price_delta_pct": -5,
+      "quality_delta": 1,
+      "access_delta": 3,
+      "provider_viability_delta": -2,
+      "base_passage_prob": 0.48,
+      "lag_years": 3,
+      "one_time_cost_b": 45,
+      "stakeholders": {
+        "patients": 5,
+        "physicians": -1,
+        "hospitals": -3,
+        "insurers": -6,
+        "employers": 4,
+        "taxpayers": 2
+      },
+      "tag": "RESEARCH_ESTIMATE",
+      "source": "Urban Institute (May 2022) public option simulations"
+    },
+    {
+      "id": "pol_11",
+      "pathway": "public_option",
+      "name": "Generational Medicare Buy-In (Ages 55-64)",
+      "annual_nhe_delta_b": {
+        "low": -15,
+        "central": -45,
+        "high": -85
+      },
+      "federal_deficit_delta_b_yr": {
+        "low": 10,
+        "central": 28,
+        "high": 55
+      },
+      "coverage_delta_pp": 1.1,
+      "admin_delta_pct_nhe": -0.5,
+      "rx_price_delta_pct": -3,
+      "quality_delta": 1,
+      "access_delta": 2,
+      "provider_viability_delta": -1,
+      "base_passage_prob": 0.56,
+      "lag_years": 2,
+      "one_time_cost_b": 25,
+      "stakeholders": {
+        "patients": 4,
+        "physicians": 0,
+        "hospitals": -2,
+        "insurers": -4,
+        "employers": 4,
+        "taxpayers": -2
+      },
+      "tag": "RESEARCH_ESTIMATE",
+      "source": "CBO Medicare buy-in options framing"
+    },
+    {
+      "id": "pol_12",
+      "pathway": "regulated_multipayer",
+      "name": "Universal Auto-Enrollment + Regulated Multipayer",
+      "annual_nhe_delta_b": {
+        "low": -80,
+        "central": -185,
+        "high": -310
+      },
+      "federal_deficit_delta_b_yr": {
+        "low": -20,
+        "central": 15,
+        "high": 65
+      },
+      "coverage_delta_pp": 7.5,
+      "admin_delta_pct_nhe": -2.8,
+      "rx_price_delta_pct": -10,
+      "quality_delta": 4,
+      "access_delta": 6,
+      "provider_viability_delta": 2,
+      "base_passage_prob": 0.44,
+      "lag_years": 4,
+      "one_time_cost_b": 90,
+      "stakeholders": {
+        "patients": 7,
+        "physicians": 3,
+        "hospitals": 1,
+        "insurers": -4,
+        "employers": 3,
+        "taxpayers": 1
+      },
+      "tag": "RESEARCH_ESTIMATE",
+      "source": "German/Swiss regulated multipayer benchmarks adapted to U.S."
+    },
+    {
+      "id": "pol_13",
+      "pathway": "regulated_multipayer",
+      "name": "All-Payer Hospital Rate Setting & Global Budgets",
+      "annual_nhe_delta_b": {
+        "low": -100,
+        "central": -210,
+        "high": -340
+      },
+      "federal_deficit_delta_b_yr": {
+        "low": -45,
+        "central": -85,
+        "high": -130
+      },
+      "coverage_delta_pp": 0.5,
+      "admin_delta_pct_nhe": -1.5,
+      "rx_price_delta_pct": 0,
+      "quality_delta": 2,
+      "access_delta": -1,
+      "provider_viability_delta": 4,
+      "base_passage_prob": 0.42,
+      "lag_years": 4,
+      "one_time_cost_b": 40,
+      "stakeholders": {
+        "patients": 3,
+        "physicians": 2,
+        "hospitals": 2,
+        "insurers": -3,
+        "employers": 5,
+        "taxpayers": 5
+      },
+      "tag": "RESEARCH_ESTIMATE",
+      "source": "Maryland Total Cost of Care / All-Payer model evidence"
+    },
+    {
+      "id": "pol_14",
+      "pathway": "single_payer",
+      "name": "Universal Single-Payer (Medicare-for-All, Balanced Rates)",
+      "annual_nhe_delta_b": {
+        "low": -180,
+        "central": -420,
+        "high": -700
+      },
+      "federal_deficit_delta_b_yr": {
+        "low": 1400,
+        "central": 1950,
+        "high": 2650
+      },
+      "coverage_delta_pp": 7.9,
+      "admin_delta_pct_nhe": -7.5,
+      "rx_price_delta_pct": -28,
+      "quality_delta": 4,
+      "access_delta": 6,
+      "provider_viability_delta": -4,
+      "base_passage_prob": 0.24,
+      "lag_years": 5,
+      "one_time_cost_b": 220,
+      "stakeholders": {
+        "patients": 8,
+        "physicians": 0,
+        "hospitals": -5,
+        "insurers": -10,
+        "employers": 5,
+        "taxpayers": -7
+      },
+      "tag": "CONTESTED_FINDING",
+      "source": "CBO Pub 57637/57973 (Feb/May 2022): large admin savings vs. utilization surge & +4.9% to +9.7% GDP federal financing jump"
+    },
+    {
+      "id": "pol_15",
+      "pathway": "financing",
+      "name": "Progressive Payroll & Employer Health Tax Package",
+      "annual_nhe_delta_b": {
+        "low": 0,
+        "central": 0,
+        "high": 0
+      },
+      "federal_deficit_delta_b_yr": {
+        "low": -1600,
+        "central": -2050,
+        "high": -2400
+      },
+      "coverage_delta_pp": 0.0,
+      "admin_delta_pct_nhe": 0.0,
+      "rx_price_delta_pct": 0,
+      "quality_delta": 0,
+      "access_delta": 0,
+      "provider_viability_delta": 0,
+      "base_passage_prob": 0.32,
+      "lag_years": 2,
+      "one_time_cost_b": 15,
+      "stakeholders": {
+        "patients": -3,
+        "physicians": -1,
+        "hospitals": 0,
+        "insurers": 0,
+        "employers": -5,
+        "taxpayers": -6
+      },
+      "tag": "GAMEPLAY_ASSUMPTION",
+      "source": "Calibrated to original Project Upgrade 012 ($1.10T household + $950B employer with $500k exempt)"
+    },
+    {
+      "id": "pol_16",
+      "pathway": "supply_side",
+      "name": "GME Residency & Primary Care Workforce Expansion",
+      "annual_nhe_delta_b": {
+        "low": 20,
+        "central": 40,
+        "high": 65
+      },
+      "federal_deficit_delta_b_yr": {
+        "low": 15,
+        "central": 28,
+        "high": 42
+      },
+      "coverage_delta_pp": 0.0,
+      "admin_delta_pct_nhe": 0.0,
+      "rx_price_delta_pct": 0,
+      "quality_delta": 5,
+      "access_delta": 7,
+      "provider_viability_delta": 4,
+      "base_passage_prob": 0.84,
+      "lag_years": 5,
+      "one_time_cost_b": 35,
+      "stakeholders": {
+        "patients": 5,
+        "physicians": 6,
+        "hospitals": 5,
+        "insurers": 1,
+        "employers": 1,
+        "taxpayers": -2
+      },
+      "tag": "GAMEPLAY_ASSUMPTION",
+      "source": "HRSA workforce shortage projections; multi-year training lag"
+    },
+    {
+      "id": "pol_17",
+      "pathway": "supply_side",
+      "name": "Rural Hospital Stabilization & Telehealth Fund",
+      "annual_nhe_delta_b": {
+        "low": 10,
+        "central": 18,
+        "high": 28
+      },
+      "federal_deficit_delta_b_yr": {
+        "low": 10,
+        "central": 18,
+        "high": 28
+      },
+      "coverage_delta_pp": 0.2,
+      "admin_delta_pct_nhe": 0.0,
+      "rx_price_delta_pct": 0,
+      "quality_delta": 3,
+      "access_delta": 5,
+      "provider_viability_delta": 8,
+      "base_passage_prob": 0.86,
+      "lag_years": 2,
+      "one_time_cost_b": 25,
+      "stakeholders": {
+        "patients": 4,
+        "physicians": 4,
+        "hospitals": 8,
+        "insurers": 0,
+        "employers": 1,
+        "taxpayers": -1
+      },
+      "tag": "RESEARCH_ESTIMATE",
+      "source": "AHA rural hospital negative margins (>40%) and $7B Medicare shortfalls"
+    },
+    {
+      "id": "pol_18",
+      "pathway": "supply_side",
+      "name": "Preventive Care & Chronic Disease National Initiative",
+      "annual_nhe_delta_b": {
+        "low": -25,
+        "central": -85,
+        "high": -160
+      },
+      "federal_deficit_delta_b_yr": {
+        "low": 10,
+        "central": -20,
+        "high": -65
+      },
+      "coverage_delta_pp": 0.0,
+      "admin_delta_pct_nhe": 0.0,
+      "rx_price_delta_pct": -2,
+      "quality_delta": 7,
+      "access_delta": 3,
+      "provider_viability_delta": 2,
+      "base_passage_prob": 0.78,
+      "lag_years": 6,
+      "one_time_cost_b": 30,
+      "stakeholders": {
+        "patients": 6,
+        "physicians": 3,
+        "hospitals": 2,
+        "insurers": 2,
+        "employers": 3,
+        "taxpayers": 2
+      },
+      "tag": "CONTESTED_FINDING",
+      "source": "Preventive screening saves lives but CBO notes net cost savings are often smaller and heavily delayed"
+    }
+  ],
+  "events_library": [
+    {
+      "id": "evt_01",
+      "name": "Economic Recession",
+      "probability": 0.22,
+      "effects": {
+        "gdp_growth_pp": -2.5,
+        "uninsured_pp": 1.4,
+        "federal_deficit_b": 140,
+        "approval_delta": -5
+      }
+    },
+    {
+      "id": "evt_02",
+      "name": "Respiratory Pandemic / Surge",
+      "probability": 0.14,
+      "effects": {
+        "nhe_shock_b": 180,
+        "access_delta": -8,
+        "provider_viability_delta": -6,
+        "quality_delta": -3
+      }
+    },
+    {
+      "id": "evt_03",
+      "name": "Breakthrough Specialty Drug (GLP-1 Wave)",
+      "probability": 0.3,
+      "effects": {
+        "nhe_shock_b": 95,
+        "rx_spend_pct": 8,
+        "quality_delta": 3,
+        "pharma_innovation_delta": 4
+      }
+    },
+    {
+      "id": "evt_04",
+      "name": "Rural Hospital Closure Wave",
+      "probability": 0.25,
+      "effects": {
+        "access_delta": -5,
+        "provider_viability_delta": -7,
+        "rural_margin_pp": -3.0
+      }
+    },
+    {
+      "id": "evt_05",
+      "name": "Midterm / Presidential Election Shift",
+      "probability": 0.5,
+      "effects": {
+        "congress_modifier_delta": "random(-0.15, +0.15)",
+        "note": "Occurs predictably in Years 2, 4, 6"
+      }
+    },
+    {
+      "id": "evt_06",
+      "name": "Medical Inflation Spike",
+      "probability": 0.2,
+      "effects": {
+        "nhe_growth_pp": 1.8,
+        "household_oop_pct": 6.0
+      }
+    },
+    {
+      "id": "evt_07",
+      "name": "Major Cyberattack on Claims Clearinghouse",
+      "probability": 0.16,
+      "effects": {
+        "admin_delta_pct_nhe": 0.4,
+        "provider_viability_delta": -4,
+        "one_time_cost_b": 12
+      }
+    },
+    {
+      "id": "evt_08",
+      "name": "Bipartisan Public Health Consensus",
+      "probability": 0.18,
+      "effects": {
+        "congress_modifier_delta": 0.1,
+        "approval_delta": 4
+      }
+    },
+    {
+      "id": "evt_09",
+      "name": "Supreme Court Regulatory Ruling",
+      "probability": 0.15,
+      "effects": {
+        "passage_prob_shock": -0.1,
+        "note": "Delays selected federal mandates by +1 lag year"
+      }
+    },
+    {
+      "id": "evt_10",
+      "name": "Generic & Biosimilar Competition Wave",
+      "probability": 0.24,
+      "effects": {
+        "nhe_shock_b": -55,
+        "rx_price_delta_pct": -6
+      }
+    }
+  ],
+  "formulas_metadata": {
+    "lag_ramp_curve": "realized_effect(t) = target_effect * clamp((t - t_enacted) / lag_years, 0, 1)^0.85",
+    "nhe_pct_gdp": "nhe_pct_gdp(t) = 100 * (NHE_total(t) / Nominal_GDP(t))",
+    "passage_probability": "P(pass) = clamp(base_prob + congress_mod + 0.004 * (approval - 50) + stakeholder_weighted_pushback - polarization * complexity_penalty, 0.05, 0.98)",
+    "household_net_cost": "net_cost_delta = delta_taxes - (delta_premiums + delta_oop + pass_through_share * delta_employer_burden)",
+    "persona_pass_through_share": 0.7,
+    "clamping_bounds": {
+      "coverage_pct": [
+        85,
+        100
+      ],
+      "indices": [
+        40,
+        140
+      ],
+      "approval": [
+        10,
+        95
+      ]
+    }
+  }
+}

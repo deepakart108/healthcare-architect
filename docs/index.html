@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1f3a">
+<title>The Healthcare Architect</title>
+<meta name="description" content="A free, nonpartisan strategy game: redesign the U.S. health system over eight simulated years, with every equation and source open to inspect.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230b1f3a'/%3E%3Cpath d='M9 16h14M16 9v14' stroke='%237fd3ff' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the game</a>
+<header class="masthead">
+  <div class="wrap">
+    <p class="kicker">Health policy strategy game · 8 years · 16 decisions</p>
+    <h1><span>The</span> Healthcare Architect</h1>
+  </div>
+</header>
+<main id="main" class="wrap">
+  <section id="screen-intro" class="screen" aria-labelledby="intro-title">
+    <h2 id="intro-title">You have eight years to fix American health care.</h2>
+    <p class="lede">The U.S. spent <strong>$5.7 trillion</strong> on health care in 2025, <strong>18.5% of the economy</strong>, and 26.7 million people were uninsured all year. Each half-year you bring one bill to Congress or work the country to build support. Shocks will arrive. Every path has a price.</p>
+    <ul class="facts" aria-label="Starting conditions, 2025">
+      <li><b>$16,667</b><span>spent per person (CMS)</span></li>
+      <li><b>7.9%</b><span>uninsured all year (Census)</span></li>
+      <li><b>$28,303</b><span>average family premium (KFF 2026)</span></li>
+      <li><b>2040</b><span>Medicare trust fund runs short (CBO)</span></li>
+    </ul>
+    <div id="continue-box" class="notice" hidden>
+      <p>You have a game in progress.</p>
+      <button type="button" class="btn primary" id="btn-continue">Continue saved game</button>
+    </div>
+    <form id="setup" class="panel" aria-labelledby="setup-title">
+      <h3 id="setup-title">New game</h3>
+      <fieldset>
+        <legend>Congress</legend>
+        <label class="radio"><input type="radio" name="difficulty" value="cooperative"> <span><b>Cooperative</b> Fewer partisan fights over big bills.</span></label>
+        <label class="radio"><input type="radio" name="difficulty" value="divided" checked> <span><b>Divided</b> The standard game.</span></label>
+        <label class="radio"><input type="radio" name="difficulty" value="gridlocked"> <span><b>Gridlocked</b> Big structural bills are much harder.</span></label>
+      </fieldset>
+      <label class="field">Game seed <span class="hint">Same seed, same events and dice. Leave blank for a random game.</span>
+        <input id="seed" name="seed" inputmode="numeric" pattern="[0-9]*" maxlength="9" autocomplete="off">
+      </label>
+      <details class="drawer" id="assumptions">
+        <summary>Research assumptions (optional)</summary>
+        <p class="hint">Economists disagree about these. Move them to see how much your result depends on them. Defaults come from the research dataset.</p>
+        <div id="sliders"></div>
+      </details>
+      <div class="actions">
+        <button type="submit" class="btn primary">Take office</button>
+        <button type="button" class="btn" data-open="methods">How the model works</button>
+      </div>
+    </form>
+  </section>
+
+  <section id="screen-game" class="screen" hidden aria-label="Game">
+    <div class="statusbar" id="statusbar" role="status" aria-live="polite"></div>
+    <div id="event-box"></div>
+    <section aria-labelledby="score-title" class="block">
+      <div class="block-head">
+        <h2 id="score-title">National scorecard</h2>
+        <p class="hint" id="score-total"></p>
+      </div>
+      <div id="scorecard" class="tiles"></div>
+    </section>
+    <div id="action-zone"></div>
+    <nav class="tabs" aria-label="Game panels">
+      <button type="button" class="tab" data-tab="bills" aria-pressed="true">Bills</button>
+      <button type="button" class="tab" data-tab="people" aria-pressed="false">People</button>
+      <button type="button" class="tab" data-tab="ledger" aria-pressed="false">Laws and log</button>
+    </nav>
+    <section id="tab-bills" class="tabpanel" aria-label="Bills you can bring to a vote">
+      <div class="chips" id="filters" role="group" aria-label="Filter bills by pathway"></div>
+      <div id="bills" class="cards"></div>
+    </section>
+    <section id="tab-people" class="tabpanel" hidden aria-label="How six representative people are affected">
+      <p class="hint">Yearly effects compared with no reform, in today's dollars. These are illustrative people, not a full microsimulation.</p>
+      <div id="people" class="cards"></div>
+    </section>
+    <section id="tab-ledger" class="tabpanel" hidden aria-label="Laws passed and history">
+      <div id="ledger"></div>
+    </section>
+  </section>
+
+  <section id="screen-end" class="screen" hidden aria-labelledby="end-title" tabindex="-1">
+    <div id="end"></div>
+  </section>
+</main>
+
+<dialog id="methods" aria-labelledby="methods-title">
+  <div class="dialog-head">
+    <h2 id="methods-title">How the model works</h2>
+    <button type="button" class="btn small" data-close>Close</button>
+  </div>
+  <div id="methods-body" class="dialog-body"></div>
+</dialog>
+
+<footer class="wrap foot">
+  <p>An educational simulation, not a forecast or an official budget score. <button type="button" class="linkish" data-open="methods">Methods, sources and limits</button>.</p>
+  <p>Creative direction: Deepak Nair · Research: Gemini · Strategy: Vera (ChatGPT) · Engineering: Claude Duet · Coordination: Scout. <a href="https://deepaknair.com/2026/12/11/the-healthcare-architect-live-ai-policy-simulation-case-study/">The case study that started it</a>.</p>
+  <p class="hint">No accounts, no tracking, no ads. Your game saves only in this browser.</p>
+</footer>
+<noscript><p class="wrap">This game needs JavaScript.</p></noscript>
+<script type="module" src="./js/app.mjs"></script>
+</body>
+</html>
