@@ -46,6 +46,13 @@
         <summary>Research assumptions (optional)</summary>
         <p class="hint">Economists disagree about these. Move them to see how much your result depends on them. Defaults come from the research dataset.</p>
         <div id="sliders"></div>
+        <fieldset>
+          <legend>Employer premium savings returned to workers as wages</legend>
+          <p class="hint">Only affects the six people and public approval. The default counts direct cash flow only, so a family is not credited with its employer's share of the premium unless it comes back in pay.</p>
+          <label class="radio"><input type="radio" name="pass_through_share" value="0" checked> <span><b>0%</b> Direct cash flow (default)</span></label>
+          <label class="radio"><input type="radio" name="pass_through_share" value="0.7"> <span><b>70%</b> The research dataset's estimate, over about 3 years</span></label>
+          <label class="radio"><input type="radio" name="pass_through_share" value="1"> <span><b>100%</b> All of it comes back as wages</span></label>
+        </fieldset>
       </details>
       <div class="actions">
         <button type="submit" class="btn primary">Take office</button>

@@ -84,6 +84,7 @@ function newGameFromForm(ev) {
   const f = new FormData($('#setup'));
   const sliders = {};
   for (const s of DATA.simulation_config.assumption_sliders_v0_3) sliders[s.id] = Number(f.get(s.id));
+  sliders.pass_through_share = Number(f.get('pass_through_share') ?? 0);
   const seedRaw = String(f.get('seed') || '').replace(/\D/g, '');
   const seed = seedRaw ? Number(seedRaw) : Math.floor(Math.random() * 1e9);
   state = E.createGame(DATA, CFG, { seed, difficulty: f.get('difficulty'), sliders });
@@ -186,12 +187,14 @@ No-reform spending grows ${C.baseline_nhe_growth_pct_yr.value}%/yr (game assumpt
       const parts = m.rows.map((r) => `${r.id} ${money(r.deficit_b, true)}`).join(', ') || 'none yet';
       return `Added federal deficit = Σ policy effects (after phase-in, grown with spending) + transition costs spread over ${C.transition_amortization_years.value} years + events
 Policies: ${parts}
-Events: ${money(m.events.deficit_b, true)}. Total ${money(m.deficit, true)}/yr.`;
+Events: ${money(m.events.deficit_b, true)}. Total ${money(m.deficit, true)}/yr.
+This is new federal borrowing caused by your laws and shocks. Money already flowing through Medicare, Medicaid and other programs stays in the no-reform baseline, so a gap between a new program's cost and its dedicated taxes is not automatically new deficit.`;
     }
     case 'quality': return `Quality = 100 + Σ policy quality effects ${num(m.rows.reduce((s, r) => s + r.quality, 0), 1, true)} + events ${num(m.events.quality, 1, true)} − drug-innovation penalty ${m.innovationPenalty.toFixed(1)}
 Innovation index ${m.innovation.toFixed(1)}: each 1% drug price cut lowers it ${C.innovation_per_rx_pct.value} × your R&D sensitivity setting; each point below 100 costs ${C.quality_per_innovation_point.value} quality. Bounds 40–140.`;
     case 'access': return `Access = 100 + Σ policy access effects ${num(m.rows.reduce((s, r) => s + r.access, 0), 1, true)} + events ${num(m.events.access, 1, true)}
-A demand-surge setting above 1.0 subtracts ${C.access_loss_per_coverage_pp_surge.value} per pp of coverage gained. Bounds 40–140.`;
+A demand-surge setting above 1.0 subtracts ${C.access_loss_per_coverage_pp_surge.value} per pp of coverage gained. Bounds 40–140.
+A $0 bill is not care delivered. Among insured adults who needed prior authorization in the past two years, 48% said care was delayed and 43% said it was denied (KFF poll, July 2025). The game never counts delayed or denied care as savings: prior-auth automation saves money through less paperwork, per the dataset.`;
     case 'viability': return `Provider viability = 100 + Σ policy effects ${num(m.rows.reduce((s, r) => s + r.viability, 0), 1, true)} + events ${num(m.events.viability, 1, true)}
 Rural hospital margin = −2.4% + 0.25 × coverage gain + 0.35 × (viability − 100) + events = ${pct(m.ruralMargin, 1)}. Below 0% costs 2 points.`;
     case 'burden_pct': return `Household and employer health costs = premiums + out-of-pocket + new dedicated health taxes, compared with no reform in the same year
@@ -404,8 +407,8 @@ function renderPeople() {
   const m = current();
   $('#people').innerHTML = m.personas.map(personaCard).join('') + `<details class="drawer"><summary>Show how these are calculated</summary><div class="eq">Net cost change = premiums + out-of-pocket + new health taxes − wage gains
 Premiums follow private insurance's share (31%) of national spending changes; single-payer replaces them.
-New health taxes (if the financing package passes): ${(CFG.constants.household_tax_rate_pol15.value * 100).toFixed(1)}% of income for households; ${(CFG.constants.employer_tax_rate_pol15.value * 100).toFixed(1)}% of payroll above $500k for employers.
-Wages: ${Math.round(CFG.constants.pass_through_share.value * 100)}% of employer health savings reach workers, over about 3 extra years.
+New health taxes (if the financing package passes): ${(CFG.constants.household_tax_rate_pol15.value * 100).toFixed(1)}% of household income above $${CFG.constants.household_tax_exempt_income.value.toLocaleString('en-US')}; ${(CFG.constants.employer_tax_rate_pol15.value * 100).toFixed(1)}% of payroll above $500k for employers.
+Wages: this game returns ${Math.round((state.sliders.pass_through_share ?? 0) * 100)}% of employer health savings to workers (set at the start; the research dataset estimates 70% over about 3 years). At 0% the people's numbers are direct cash flow only.
 Retirees' drug costs fall with the drug affordability index. Physician paperwork falls with the admin cut.
 People's net costs feed public approval every half-year. ${'Persona details are in the research dataset; all formulas here are game assumptions.'}</div></details>`;
 }
@@ -516,13 +519,25 @@ Score = Σ objective points; each objective scores on a straight line between it
     <p>${esc(SOURCES.note)}</p>
     <ul>${SOURCES.list.map((s) => `<li><a href="${esc(s.url)}" rel="noopener">${esc(s.label)}</a> — ${esc(s.used_for)}. <b>${s.status === 'checked' ? 'Checked Dec 22, 2026' : 'Pending cross-check'}</b>${s.check_note ? `: ${esc(s.check_note)}` : ''}</li>`).join('')}</ul>
     <p class="hint">Each bill also names its dataset source in its card.</p>
+    <h3>Gemini's Dec 22 cross-check, built in</h3>
+    <ul><li>The scorecard is exactly 100 points and every screen reads from one ledger, so totals can't drift between screens.</li>
+      <li>Added deficit means new federal borrowing only. Existing Medicare and Medicaid money stays in the baseline.</li>
+      <li>Household health taxes exempt the first $30,000 of income; employer taxes exempt the first $500,000 of payroll.</li>
+      <li>Employer premium savings count for households only if they come back as wages: 0% by default, with 70% and 100% at setup.</li>
+      <li>A $0 bill is not care delivered: delayed or denied care is never counted as savings.</li></ul>
+    <h3>Context for the big debates</h3>
+    <ul><li><b>Single-payer, CBO 2020 (Option 3, 2030):</b> national spending −$743B (payment rates −$533B, administration −$416B, more use of care +$206B); federal subsidies +$1,513B. The game's dataset uses −$420B spending and +$1,950B federal cost for its single-payer bill. <a href="https://www.cbo.gov/system/files/2020-12/56811-Single-Payer.pdf" rel="noopener">CBO 56811</a> (checked Dec 22, 2026).</li>
+      <li><b>Prior authorization:</b> 48% of insured adults who needed it reported delays and 43% denials (KFF, July 2025). <a href="https://www.kff.org/patient-consumer-protections/kff-health-tracking-poll-public-finds-prior-authorization-process-difficult-to-manage/" rel="noopener">KFF poll</a> (checked).</li>
+      <li><b>Prices:</b> a knee replacement's median private claim was $26,340 in the U.S. vs. $8,522 in Germany (iFHP, 2022 dollars). <a href="https://ifhp.com/wp-content/uploads/2025/01/iFHP-Cost-Comparison-Report-final-160125-1.pdf" rel="noopener">iFHP report</a> (from Gemini; pending check).</li>
+      <li><b>Contested savings claims:</b> a 2026 Yale preprint estimates a 19.7% spending cut from universal coverage but leaves out transition costs and provider supply response. <a href="https://ysph.yale.edu/news-article/universal-health-coverage-could-save-one-trillion-dollars-and-114000-lives-every-year/" rel="noopener">Yale School of Public Health</a> (from Gemini; pending check).</li></ul>
     <h3>Known limits</h3>
     <ul><li>Six representative people, not a full population microsimulation.</li>
       <li>No full model of how taxes and health costs change jobs and wages beyond a 70% pass-through.</li>
       <li>Effects of different bills simply add up, except for the combination rules above.</li>
       <li>Most bill effects are central estimates; real outcomes could fall anywhere in the ranges shown.</li>
       <li>The administrative cost share and the Medicare trust fund date are contested; both sides are shown.</li>
-      <li>Newer data may change the baseline. The 2025 figures were released in late 2026.</li></ul>
+      <li>Newer data may change the baseline. The 2025 figures were released in late 2026.</li>
+      <li>Long-term care and unpaid family caregiving are not modeled yet (planned for v0.2).</li></ul>
     <h3>Privacy</h3>
     <p>No accounts, cookies, analytics or network calls after the page loads. The game saves to this browser's local storage under <code>${E.SAVE_KEY}</code>.</p>`;
 }

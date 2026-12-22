@@ -44,7 +44,7 @@ export function defaultSliders(data) {
 export function createGame(data, cfg, opts = {}) {
   const seed = (opts.seed ?? Math.floor(Math.random() * 1e9)) >>> 0;
   const difficulty = opts.difficulty && cfg.difficulty[opts.difficulty] ? opts.difficulty : 'divided';
-  const sliders = { ...defaultSliders(data), ...(opts.sliders || {}) };
+  const sliders = { ...defaultSliders(data), pass_through_share: cfg.constants.pass_through_default.value, ...(opts.sliders || {}) };
   const C = cfg.constants;
   const state = {
     version: 1,
@@ -438,17 +438,20 @@ export function personas(data, cfg, state, t, m) {
   const premiumFactor = 1 + (privNhe * C.private_premium_share_of_savings.value) / (C.phi_start_b.value * (m.nheBase / C.nhe_start_b.value));
   const oopFactor = m.oop / (C.oop_start_b.value * (m.nheBase / C.nhe_start_b.value));
   const hhTax = C.household_tax_rate_pol15.value;
+  const exempt = C.household_tax_exempt_income.value;
+  const passThrough = state.sliders.pass_through_share ?? C.pass_through_default.value;
+  const taxOn = (income) => Math.max(0, income - exempt) * hhTax * r15;
   const out = [];
 
   const worker = (p, label) => {
     const prem = p.baseline_premium_usd * premiumFactor * (1 - r14);
     const oop = p.baseline_oop_usd * oopFactor;
-    const tax = p.income_usd * hhTax * r15;
+    const tax = taxOn(p.income_usd);
     const employerBefore = p.employer_contrib_hidden_usd;
     // wages absorb 70% of employer cost changes; the single-payer part arrives on a longer lag
     const ordinary = employerBefore * (premiumFactor - 1) * (1 - r14);
     const fromSinglePayer = -employerBefore * premiumFactor * Math.min(pt14, r14);
-    const wage = -C.pass_through_share.value * (ordinary + fromSinglePayer);
+    const wage = -passThrough * (ordinary + fromSinglePayer);
     const base = p.baseline_premium_usd + p.baseline_oop_usd;
     const net = (prem - p.baseline_premium_usd) + (oop - p.baseline_oop_usd) + tax - wage;
     return { id: p.id, name: label || p.name, household: true, metric: 'Net yearly health cost change', baseline: base,
@@ -462,7 +465,7 @@ export function personas(data, cfg, state, t, m) {
     const prem = p.baseline_premium_usd * (1 + (premiumFactor - 1) * 0.5) * (1 - r14);
     const rxAdj = 1 - 0.3 * (m.rxIndex - 100) / 100;
     const oop = p.baseline_oop_usd * oopFactor * rxAdj;
-    const tax = p.income_usd * hhTax * r15;
+    const tax = taxOn(p.income_usd);
     const base = p.baseline_premium_usd + p.baseline_oop_usd;
     const net = (prem - p.baseline_premium_usd) + (oop - p.baseline_oop_usd) + tax;
     out.push({ id: p.id, name: p.name, household: true, metric: 'Net yearly health cost change', baseline: base,

@@ -113,7 +113,7 @@
     "pass_through_share": {
       "value": 0.7,
       "tag": "RESEARCH_ESTIMATE",
-      "note": "Dataset persona_pass_through_share: 70% of employer health cost changes reach wages over about 3 years."
+      "note": "Dataset value (persona_pass_through_share): 70% of employer health cost changes reach wages over about 3 years. Since Gemini's Dec 22 cross-check, the game's default is 0% (direct cash flow, as the Dec 21 article recommends); players can pick 0%, 70% or 100% at setup."
     },
     "pass_through_extra_lag_years": {
       "value": 3,
@@ -139,9 +139,9 @@
       "tag": "GAMEPLAY_ASSUMPTION"
     },
     "household_tax_rate_pol15": {
-      "value": 0.044,
+      "value": 0.051,
       "tag": "GAMEPLAY_ASSUMPTION",
-      "note": "Dataset: the package raises about $1.10T/yr from households. Spread over roughly $25T of personal income that is about 4.4% of income. Shown as a flat rate for illustration; a real package could be more progressive."
+      "note": "Dataset: the package raises about $1.10T a year from households. With the first $30,000 of household income exempt (Gemini cross-check item 3, from the Dec 11 case study), the taxable base is roughly $21.5T, so about 5.1% of income above $30,000. A real package could be more progressive."
     },
     "employer_tax_rate_pol15": {
       "value": 0.075,
@@ -179,6 +179,16 @@
       "value": 0.12,
       "tag": "GAMEPLAY_ASSUMPTION",
       "note": "Each 1% fall in typical households' net health costs adds 0.12 approval points per half-year."
+    },
+    "pass_through_default": {
+      "value": 0,
+      "tag": "GAMEPLAY_ASSUMPTION",
+      "note": "Gemini cross-check item 4: don't count the employer's share of premiums in a family's column unless it comes back as wages. Choices: 0, 0.7, 1.0."
+    },
+    "household_tax_exempt_income": {
+      "value": 30000,
+      "tag": "GAMEPLAY_ASSUMPTION",
+      "note": "Dec 11 case study via Gemini's cross-check."
     }
   },
   "difficulty": {

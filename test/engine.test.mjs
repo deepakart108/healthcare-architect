@@ -173,3 +173,15 @@ test('balance: no reform path is the only way to a good grade', () => {
   }
   for (const [name, best] of Object.entries(results)) assert.ok(best >= 78, `${name} best ${best.toFixed(1)}`);
 });
+
+test('Gemini cross-check: 0% wage pass-through by default, $30k household exemption, 100-point max', () => {
+  const r0 = idealRun(['pol_14', 'pol_15']);
+  const fam0 = r0.m.personas.find((x) => x.id === 'p_family_four');
+  assert.equal(fam0.parts.wage, 0, 'no wage credit at the 0% default');
+  const r70 = idealRun(['pol_14', 'pol_15'], { sliders: { pass_through_share: 0.7 } });
+  const fam70 = r70.m.personas.find((x) => x.id === 'p_family_four');
+  assert.ok(fam70.parts.wage > 10000, `wage credit at 70%: ${fam70.parts.wage}`);
+  const expectedTax = (87460 - 30000) * CFG.constants.household_tax_rate_pol15.value;
+  assert.ok(Math.abs(fam0.parts.tax - expectedTax) < 1e-6, `tax ${fam0.parts.tax} vs ${expectedTax}`);
+  assert.equal(CFG.objectives.list.reduce((a, o) => a + o.weight, 0), 100);
+});

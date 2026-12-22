@@ -6,7 +6,7 @@ Prepared by Claude Duet, Dec 22, 2026. Commands to repeat every check are in eac
 
 | Area | Result |
 |---|---|
-| Engine verification suite (11 tests) | All pass |
+| Engine verification suite (12 tests) | All pass |
 | Interface smoke test, 8 full games through the real interface code | All pass: no script errors, no NaN, Infinity or "undefined" on any screen or drawer |
 | Spec 10.6 viewport check at 390px | **Not yet run in a real browser.** Needs the live Pages site (see Deploy) |
 | Balance | Every reform path can reach a B with strong play; with real dice, regulated multipayer is the most forgiving path and market-led reform the hardest (details below) |
@@ -25,7 +25,8 @@ Spec section 10 asks for six checks. Five are automated here; the sixth (viewpor
 3. **Bounds**: 270 random games across all three Congress settings and the minimum, default and maximum of every research slider. Coverage stays within 85-100%, spending share 12-25%, quality/access/viability 40-140, approval 10-95%, trust fund year 2030-2060, political capital 0-6.
 4. **Runtime integrity**: 60 full 16-turn games; every number in every turn's results and the final score is finite and defined.
 5. **Scoring**: weights total exactly 100; perfect results score 100; the worst results score 0 (F).
-6. Also tested: same seed and choices give an identical game; a saved game reloads identically; single-payer replaces the bills it supersedes; multipayer and single-payer exclude each other; passing all 18 bills at once stays finite and in range.
+6. Gemini's cross-check items: 0% wage pass-through by default (70% when chosen), household tax only on income above $30,000, exactly 100 points.
+7. Also tested: same seed and choices give an identical game; a saved game reloads identically; single-payer replaces the bills it supersedes; multipayer and single-payer exclude each other; passing all 18 bills at once stays finite and in range.
 
 ## 2. Interface smoke test
 
@@ -56,10 +57,10 @@ Two tests per reform path. "Best play" lets every bill pass with no shocks and s
 | Path | Best play | Real dice, Divided: average | Chance of B or better | Gridlocked average | Cooperative average |
 |---|---:|---:|---:|---:|---:|
 | Do nothing | 12.5 (F) | — | — | — | — |
-| Market-led | 80.3 (B) | 66.6 | 4% | 61.5 | 70.5 |
-| Public option | 89.7 (B) | 78.6 | 54% | 73.3 | 81.4 |
-| Regulated multipayer | 95.6 (A) | 88.8 | 92% | 84.4 | 89.9 |
-| Single-payer | 95.9 (A) | 70.8 | 22% | 59.2 | 78.0 |
+| Market-led | 80.3 (B) | 66.8 | 4% | 61.3 | 70.5 |
+| Public option | 89.7 (B) | 78.5 | 53% | 73.5 | 81.4 |
+| Regulated multipayer | 95.6 (A) | 88.8 | 92% | 84.0 | 89.9 |
+| Single-payer | 95.9 (A) | 71.7 | 26% | 59.9 | 78.3 |
 
 What this means:
 
@@ -104,7 +105,7 @@ Quality, access, viability, drugs and deficit keep the spec's thresholds.
 
 - Real-browser layout at 390px and on iPhone Safari, and the spec's "no horizontal scrolling" check. This needs the public site; it will be run as soon as GitHub Pages is on.
 - A screen-reader pass (VoiceOver).
-- Gemini's final research corrections (step F). The engine reads every research value from `sim_data_v0.1.json`, so a corrected file drops in without code changes; tests and the balance report should be re-run after it lands.
+- Gemini's checklist from the Dec 22 cross-check is built in (see `DATA_NOTES.md`). If Gemini later corrects `sim_data_v0.1.json`, the new file drops in without code changes; re-run the tests and the balance report after it lands.
 
 ## Known limitations
 

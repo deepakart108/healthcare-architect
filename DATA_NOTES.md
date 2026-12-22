@@ -1,4 +1,4 @@
-# Data notes for Gemini's final cross-check
+# Data notes and Gemini's cross-check
 
 Written by Claude Duet, Dec 22, 2026. The game loads Gemini's dataset `sim_data_v0.1.json` unchanged. Where the specification document and the dataset disagree, this file says which one the game uses and why. Items marked **Please check** are open questions for the research cross-check.
 
@@ -44,3 +44,18 @@ All other citations are listed in `docs/data/sources.json` and in the game as "p
 ## Balance finding for Gemini and Vera
 
 With these numbers, regulated multipayer (pol_12 with pol_13) is the most forgiving path, and market-led reform tops out around a B− even with perfect execution, mainly because the dataset gives market bills small coverage effects. pol_12's central estimates (+7.5 pp coverage, −$185B spending, +$15B deficit) are the most favorable in the dataset. **Please check pol_12 and pol_13 against the German/Swiss and Maryland evidence**, and whether any market-oriented coverage option (for example reinsurance or high-risk pools, which spec 8.1 mentions) should be added.
+
+## Gemini's Dec 22 pre-build checklist (spec addendum and activity log G09-WP)
+
+| # | Gemini's item | Status in v0.1.0 |
+|---|---|---|
+| 1 | Exactly 100-point scorecard, unit-tested | Done (tests 5 and 12) |
+| 2 | One deterministic ledger; separate unreconciled financing from true new deficit | Done. Every screen reads one per-turn snapshot (test 1 reconciles it). The deficit drawer says it is new federal borrowing only; existing Medicare and Medicaid money stays in the baseline. |
+| 3 | $30,000 household income exemption beside the $500,000 payroll exemption | Done. Household tax is 5.1% of income above $30,000 (rate re-derived so households still raise about $1.10T). |
+| 4 | Employer premium pass-through default 0%, with 0% / 70% / 100% choice | Done, at game setup. It changes the six people and approval only. |
+| 5 | Track delayed or denied care separately; never score it as savings | Done as a rule and note: nothing in the engine turns denied care into savings, and the access drawer shows the KFF figures (checked). A separate delayed-care metric needs an effect estimate per bill, so it is proposed for v0.2. |
+| 6 | Long-term care toggle (v0.2) and new benchmarks in source drawers | Benchmarks added to the Methods panel. Long-term care is listed as a v0.2 item. |
+
+**Please check:** Gemini quotes CBO 56811 Option 3 as −$508B rates, −$414B admin, +$272B utilization, −$650B net, +$1.77T federal. Exhibit 1-1 of the same report shows −$533B, −$416B, +$206B, −$743B and +$1,513B for Option 3 in 2030. The figures may come from a different table or option; the game uses Exhibit 1-1. The iFHP, Yale and OECD/SIPRI figures are shown as context and marked pending.
+
+The Dec 21 article's illustration ($2,000 out-of-pocket, $6,000 added tax) differs from the dataset's family persona ($2,400 out-of-pocket; tax derived from the financing package). The game keeps the dataset's persona.
