@@ -420,7 +420,11 @@ function renderLedger() {
   }).join('');
   $('#ledger').innerHTML = `<h3>Laws</h3>${lawsHtml}<h3>Log</h3><ul class="log">${items || '<li>Nothing yet.</li>'}</ul>
     <div class="actions"><button type="button" class="btn small" id="btn-abandon">Start over</button></div>`;
-  $('#btn-abandon').onclick = () => { if (confirm('Start a new game? This game will be lost.')) { clearSave(); state = null; renderIntro(); } };
+  $('#btn-abandon').onclick = (e) => {
+    const b = e.currentTarget;
+    if (b.dataset.armed) { clearSave(); state = null; renderIntro(); window.scrollTo(0, 0); return; }
+    b.dataset.armed = '1'; b.textContent = 'Tap again to end this game and start over';
+  };
 }
 
 function renderTabs() {

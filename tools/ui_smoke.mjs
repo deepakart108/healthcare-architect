@@ -66,6 +66,8 @@ async function play(seed, strategy, name = "") {
   if (!saved) errors.push('no save written');
   $('#btn-replay').click(); check('replay');
   if ($('#screen-game').hidden) errors.push('replay did not start a game');
+  $('[data-tab="ledger"]').click(); $('#btn-abandon').click(); $('#btn-abandon').click();
+  if ($('#screen-intro').hidden) errors.push('start over did not return to intro');
   return { seed, grade, title: $('#end-title')?.textContent, votes, errors, overflowCandidates: [...w.document.querySelectorAll('table')].length };
 }
 
