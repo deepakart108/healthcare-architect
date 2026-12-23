@@ -8,7 +8,7 @@ Prepared by Claude Duet, Dec 22, 2026. Commands to repeat every check are in eac
 |---|---|
 | Engine verification suite (12 tests) | All pass |
 | Interface smoke test, 8 full games through the real interface code | All pass: no script errors, no NaN, Infinity or "undefined" on any screen or drawer |
-| Spec 10.6 viewport check at 390px | **Not yet run in a real browser.** Needs the live Pages site (see Deploy) |
+| Spec 10.6 viewport check | **Live site checked Dec 22, 2026 at 500px wide** (the cloud browser's narrowest width): intro, New game, scorecard, bill list, vote panel and result panel all render in one column; a full vote played through. 390px and iPhone Safari still untested (see section 7) |
 | Balance | Every reform path can reach a B with strong play; with real dice, regulated multipayer is the most forgiving path and market-led reform the hardest (details below) |
 | Data spot checks | 7 of 8 checked sources match what the game uses; 3 wording errors in the spec found (see `DATA_NOTES.md`) |
 
@@ -101,9 +101,16 @@ Quality, access, viability, drugs and deficit keep the spec's thresholds.
 - Respects reduced-motion settings; no sound at all.
 - Equations and sources sit in native disclosure widgets that work with a keyboard.
 
-## 6. Not yet tested
+## 6. Live site check (Dec 22, 2026, about 7:35 PM CT)
 
-- Real-browser layout at 390px and on iPhone Safari, and the spec's "no horizontal scrolling" check. This needs the public site; it will be run as soon as GitHub Pages is on.
+- GitHub Pages first build passed; the game loads at https://deepakart108.github.io/healthcare-architect/ (the root forwards to `docs/`, so either Pages folder setting works).
+- Played turn 1 on seed 449425622, Divided Congress, at 500px: starting score 20 (F), Prior-Auth Automation passed at 89% (roll 42), result panel and Continue button shown, approval and capital updated.
+- Found and fixed: when a panel opens, its heading could sit under the sticky status bar. Added scroll margin so focused headings stay in view (commit after 6d2b5c4).
+- Not checked live: horizontal scrolling at 390px, iPhone Safari, VoiceOver.
+
+## 7. Not yet tested
+
+- Layout at 390px and on iPhone Safari, and the spec's "no horizontal scrolling" check at that width. The cloud test browser can't go below 500px; a check on a real phone is the next step.
 - A screen-reader pass (VoiceOver).
 - Gemini's checklist from the Dec 22 cross-check is built in (see `DATA_NOTES.md`). If Gemini later corrects `sim_data_v0.1.json`, the new file drops in without code changes; re-run the tests and the balance report after it lands.
 
