@@ -185,3 +185,22 @@ test('Gemini cross-check: 0% wage pass-through by default, $30k household exempt
   assert.ok(Math.abs(fam0.parts.tax - expectedTax) < 1e-6, `tax ${fam0.parts.tax} vs ${expectedTax}`);
   assert.equal(CFG.objectives.list.reduce((a, o) => a + o.weight, 0), 100);
 });
+
+test('fiscal cap (Gemini QA P0-1): unfunded plans cannot score well; funded routes are untouched', () => {
+  const f = CFG.objectives.fiscal_cap;
+  assert.equal(E.fiscalCap(CFG, f.threshold_b), null);
+  assert.equal(E.fiscalCap(CFG, 0), null);
+  assert.ok(Math.abs(E.fiscalCap(CFG, 600) - 57.5) < 1e-9);
+  assert.equal(E.fiscalCap(CFG, 10000), 0);
+  // single-payer with no financing law, plus every helpful neutral bill
+  const unfunded = idealRun(['pol_14', 'pol_03', 'pol_09', 'pol_16', 'pol_17', 'pol_18', 'pol_07']);
+  assert.ok(unfunded.m.deficit > 2000, `deficit ${unfunded.m.deficit}`);
+  assert.ok(unfunded.sc.capped && unfunded.sc.total <= 60, `capped score ${unfunded.sc.total}`);
+  assert.ok(unfunded.sc.raw > 80, 'the uncapped score shows why the cap is needed');
+  // best play on every route stays under the threshold, so the cap never bites
+  for (const [name, allowed] of Object.entries(routes)) {
+    const g = greedy(allowed, 10);
+    const r = idealRun(g.order);
+    assert.ok(!r.sc.capped, `${name} best play is capped`);
+  }
+});

@@ -126,3 +126,20 @@ See `METHODOLOGY.md`. In short: illustrative people rather than a microsimulatio
 4. A short guided first turn for new players.
 5. A shareable end-of-term card image for Instagram, in the style of the original case study cards.
 6. v0.2 household simulator from the roadmap: enter your own income and plan.
+
+## 8. Gemini QA fix P0-1: fiscal solvency cap (Dec 23, 2026, branch `fiscal-cap`)
+
+Gemini's Dec 22 QA found that an unfunded single-payer plan still scored 70.5 in their Python harness. In this engine it was worse: single-payer with no financing law plus the neutral bills scored **83.5 (B)** while adding **$2.92T a year** of federal borrowing, because each objective is scored on its own straight line and the deficit objective can only lose its 10 points.
+
+Fix (Gemini's formula, `objectives.fiscal_cap` in `engine_config.json`): when added federal borrowing is above $500B a year, the total score is capped at `60 − 2.5 × (deficit − 500) / 100`, never below 0. The cap applies to the live score and the final score, and a **CRITICAL DEFICIT ALERT** panel shows under the scorecard and on the end screen while it applies.
+
+| Check | Before | After |
+|---|---|---|
+| Single-payer, no financing, + neutral bills (deficit $2.92T/yr) | 83.5 | 0.0 (capped) |
+| Best play per route: market / public option / multipayer / single-payer | 80.3 / 89.7 / 95.6 / 95.9 | unchanged |
+| Real dice, 400 games per route playbook: games capped | n/a | market 0, public option 0, multipayer 0, single-payer 25 (single-payer passed, tax never did) |
+| Random play, 2,000 games: games capped | n/a | 234 |
+
+The balance search now tries single-payer and its financing as one block, since single-payer alone now scores near zero and a one-bill-at-a-time search would never reach the pair. New test 13 covers the cap; `tools/ui_alert_check.mjs` checks the alert in a simulated browser. All 13 engine tests pass; the interface smoke test plays 8 full games with no errors.
+
+Also in this branch, for the iPhone check (Gemini P0-2): every button, chip and "Show equation" control is at least 44 px tall, and the page respects iPhone safe areas (`viewport-fit=cover`). Still needs a real iPhone and VoiceOver.

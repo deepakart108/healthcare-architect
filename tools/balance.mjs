@@ -34,11 +34,14 @@ export function greedy(allowed, K = 10, opts = {}) {
   let best = idealRun(order, opts).sc.total;
   for (let k = 0; k < K; k += 1) {
     let pick = null; let pickScore = best;
-    for (const id of allowed) {
-      if (order.includes(id)) continue;
+    // candidates: single bills, plus single-payer and its financing as one block, because the
+    // fiscal cap scores single-payer alone near zero and a one-bill-at-a-time search would never try the pair
+    const cands = allowed.filter((id) => !order.includes(id)).map((id) => [id]);
+    if (allowed.includes('pol_14') && allowed.includes('pol_15') && !order.includes('pol_14') && !order.includes('pol_15')) cands.push(['pol_14', 'pol_15']);
+    for (const block of cands) {
       // try inserting at each position (earlier = more phase-in)
       for (let pos = 0; pos <= order.length; pos += 1) {
-        const o = [...order.slice(0, pos), id, ...order.slice(pos)];
+        const o = [...order.slice(0, pos), ...block, ...order.slice(pos)];
         const sc = idealRun(o, opts).sc.total;
         if (sc > pickScore + 1e-6) { pickScore = sc; pick = o; }
       }

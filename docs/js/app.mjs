@@ -215,10 +215,22 @@ function objTag(o) {
   return { coverage_pct: 'OBSERVED_DATA', nhe_pct_gdp: 'OBSERVED_DATA', deficit_delta_b: 'RESEARCH_ESTIMATE', burden_pct: 'GAMEPLAY_ASSUMPTION', hi_year: 'CONTESTED_FINDING', admin_cut_pp: 'CONTESTED_FINDING' }[o.metric] || 'GAMEPLAY_ASSUMPTION';
 }
 
+function deficitAlertHtml(m, sc) {
+  const f = CFG.objectives.fiscal_cap;
+  if (!f || !(m.deficit > f.threshold_b)) return '';
+  const capText = sc.capped ? `Your score is capped at ${sc.cap.toFixed(0)} (it would be ${sc.raw.toFixed(0)} otherwise).` : `Scores are capped at ${sc.cap.toFixed(0)} while this lasts.`;
+  return `<div class="alert"><b>CRITICAL DEFICIT ALERT</b><p>New federal borrowing is ${esc(money(m.deficit))} a year, above the ${esc(money(f.threshold_b))} limit. ${esc(capText)} A plan this unfunded would be very hard to sustain. Pass financing, or cut costs, to lift the cap.</p></div>`;
+}
+
+function renderDeficitAlert(m, sc) {
+  $('#deficit-alert').innerHTML = deficitAlertHtml(m, sc);
+}
+
 function renderScorecard() {
   const m = current();
   const sc = E.score(CFG, m);
   $('#score-total').textContent = `Score now ${sc.total.toFixed(0)} of 100 (${sc.grade}). Judged at the end of Fall 2033.`;
+  renderDeficitAlert(m, sc);
   $('#scorecard').innerHTML = sc.items.map((o) => {
     const cls = o.frac >= 0.8 ? 'good' : o.frac >= 0.4 ? 'mid' : 'low';
     return `<article class="tile">
@@ -454,6 +466,7 @@ function renderEnd() {
     <div class="endhead"><p class="grade" aria-label="Grade ${sc.grade}">${sc.grade}</p>
       <div><h2 id="end-title">${sc.total.toFixed(1)} of 100 · ${esc(rep.profile.label)}</h2><p>${esc(rep.profile.blurb)}</p>
       <p class="hint">${laws.length} law${laws.length === 1 ? '' : 's'} passed. ${esc(CFG.difficulty[state.difficulty].label)}, seed ${state.seed}.</p></div></div>
+    ${deficitAlertHtml(rep.metrics, sc)}
     <section class="panel"><h3>Scorecard</h3><div class="tablewrap"><table>
       <thead><tr><th>Objective</th><th class="num">Result</th><th class="num">Points</th></tr></thead>
       <tbody>${sc.items.map((o) => `<tr><td>${esc(o.name)}</td><td class="num">${esc(fmtObjective(o, o.value))}</td><td class="num">${o.points.toFixed(1)} / ${o.weight}</td></tr>`).join('')}</tbody></table></div>

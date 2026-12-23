@@ -349,7 +349,14 @@
         "min": 0,
         "grade": "F"
       }
-    ]
+    ],
+    "fiscal_cap": {
+      "threshold_b": 500,
+      "cap_at_threshold": 60,
+      "points_per_100b": 2.5,
+      "tag": "GAMEPLAY_ASSUMPTION",
+      "note": "Gemini QA Dec 22, fix P0-1. Scoring is linear per objective, so an unfunded plan could lose only the 10 deficit points and still score well. When added federal borrowing passes $500B a year, the total is capped at 60, falling 2.5 points per extra $100B (to 0 at about $2.9T a year). Applies to the live score and the final score."
+    }
   },
   "pathways": {
     "market_oriented": {

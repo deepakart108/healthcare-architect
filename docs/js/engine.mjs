@@ -525,9 +525,19 @@ export function score(cfg, m) {
     if (o.id === 'obj_06' && m.ruralMargin < 0) { points = Math.max(0, points - 2); note = 'Rural hospital margin below 0%: minus 2 points.'; }
     return { ...o, value, frac: s.frac, points, note };
   });
-  const total = items.reduce((s, x) => s + x.points, 0);
+  const raw = items.reduce((s, x) => s + x.points, 0);
+  const cap = fiscalCap(cfg, m.deficit);
+  const total = cap === null ? raw : Math.min(raw, cap);
   const grade = cfg.objectives.grades.find((g) => total >= g.min - 1e-9).grade;
-  return { items, total, grade };
+  return { items, total, grade, raw, cap: cap === null ? 100 : cap, capped: cap !== null && raw > cap };
+}
+
+// Fiscal solvency cap (Gemini QA P0-1): above the threshold of new borrowing, the total score is capped.
+// Returns null when the deficit is at or under the threshold.
+export function fiscalCap(cfg, deficitB) {
+  const f = cfg.objectives.fiscal_cap;
+  if (!f || !(deficitB > f.threshold_b)) return null;
+  return Math.max(0, f.cap_at_threshold - ((deficitB - f.threshold_b) / 100) * f.points_per_100b);
 }
 
 // ---------- strategy label for the end screen ----------
