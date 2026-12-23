@@ -4,7 +4,7 @@ A free, nonpartisan browser strategy game. You have eight simulated years (16 ha
 
 Every number in the game can be traced: each scorecard tile and bill card opens an equation and source drawer, and the **How the model works** panel lists every formula, source and game assumption. The game is a teaching model, not a forecast or an official budget score.
 
-Play: https://deepakart108.github.io/healthcare-architect/ (once GitHub Pages is on; see Deploy).
+Play: https://deepakart108.github.io/healthcare-architect/
 
 Built from Gemini's Assignment 001 research specification and dataset (`docs/data/sim_data_v0.1.json`, unchanged) and inspired by Deepak Nair's [Healthcare Architect case study](https://deepaknair.com/2026/12/11/the-healthcare-architect-live-ai-policy-simulation-case-study/).
 
@@ -54,7 +54,12 @@ node tools/balance.mjs        # balance report
 
 ## Deploy to GitHub Pages
 
-The game is static. In **Settings → Pages**, choose **Deploy from a branch**, then `main` and `/docs`. The included `docs/.nojekyll` skips Jekyll. The site appears at `https://deepakart108.github.io/healthcare-architect/`.
+The game is static and lives in `docs/`. Either Pages setting works:
+
+- **Deploy from a branch, `main`, `/docs`:** the game is served at the site root.
+- **Deploy from a branch, `main`, `/ (root)`** (the current setting): the root `index.html` forwards to `docs/`, keeping any `?seed=` in the address.
+
+`.nojekyll` files skip Jekyll. The site is at https://deepakart108.github.io/healthcare-architect/.
 
 ## Credits
 
